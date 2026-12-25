@@ -1,0 +1,2874 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>เกมฝึกพิมพ์ภาษาไทย</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-alt: #1e293b;
+      --border: #283548;
+      --border-strong: #3b4c66;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --brand: #38bdf8;
+      --brand-hover: #0284c7;
+      --brand-soft: rgba(56, 189, 248, 0.16);
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.2);
+      --success: #22c55e;
+      --danger: #ef4444;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --font: 'Kanit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .app-shell {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 100vh;
+      transition: max-width 0.2s ease, padding 0.2s ease;
+    }
+
+    /* Fullscreen / Immersive Arena Mode */
+    body.immersive-mode .app-shell {
+      max-width: 100vw;
+      height: 100vh;
+      padding: 6px;
+      gap: 6px;
+    }
+
+    body.immersive-mode .header {
+      padding: 6px 12px;
+      border-radius: 12px;
+    }
+
+    body.immersive-mode .brand-sub {
+      display: none;
+    }
+
+    body.immersive-mode .battle-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    /* Top HUD */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.2;
+      color: #f8fafc;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hp-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+    }
+
+    .heart {
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .heart.lost {
+      opacity: 0.22;
+      filter: grayscale(1);
+      transform: scale(0.8);
+    }
+
+    .stat-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-pill .val {
+      color: var(--brand);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn {
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: #283548;
+      border-color: var(--brand);
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      color: #fff;
+      border-color: #38bdf8;
+    }
+
+    .btn-primary:hover {
+      background: #0369a1;
+    }
+
+    /* Battle Shooter Arena */
+    .battle-wrap {
+      position: relative;
+      background: #090e1a;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      flex: 1 1 auto;
+      min-height: 560px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    #battleCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Compact Helper HUD at Bottom Corner so Top Spawn Lane is 100% Clear */
+    .target-hud {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 6px 16px 8px;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      max-width: 94%;
+    }
+
+    .target-hud.boss-lock {
+      border-color: #f59e0b;
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.3);
+    }
+
+    .target-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+    }
+
+    .target-tag.special {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+    }
+
+    .word-display {
+      font-size: clamp(24px, 4.4vw, 38px);
+      font-weight: 800;
+      letter-spacing: 1px;
+      line-height: 1.35;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .cluster {
+      display: inline-block;
+      padding: 1px 3px;
+      border-radius: 6px;
+      transition: transform 0.08s ease, color 0.08s ease;
+    }
+
+    .cluster.done {
+      color: #4ade80;
+      text-shadow: 0 0 10px rgba(74, 222, 128, 0.45);
+    }
+
+    .cluster.active {
+      color: #ffffff;
+      background: rgba(56, 189, 248, 0.28);
+      box-shadow: inset 0 -3px 0 #38bdf8;
+    }
+
+    .cluster.pending {
+      color: #94a3b8;
+    }
+
+    .cluster.wrong {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.45);
+      transform: scale(1.1);
+    }
+
+    /* Step-by-step Sub-character Breakdown inside Multi-char Cluster (Upper/Lower Vowels & Tones) */
+    .char-breakdown {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 4px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      font-size: 13px;
+      color: #cbd5e1;
+      flex-wrap: wrap;
+    }
+
+    .char-breakdown.hidden {
+      display: none;
+    }
+
+    .step-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 14px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid #334155;
+      color: #94a3b8;
+      transition: all 0.12s ease;
+    }
+
+    .step-chip.done {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: #22c55e;
+      color: #4ade80;
+    }
+
+    .step-chip.current {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+      transform: scale(1.06);
+    }
+
+    .step-chip.wrong {
+      background: rgba(239, 68, 68, 0.42);
+      border-color: #ef4444;
+      color: #fecaca;
+      animation: shakeStep 0.24s ease;
+    }
+
+    .step-arrow {
+      color: #64748b;
+      font-size: 12px;
+    }
+
+    .wrong-feedback {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .wrong-feedback.hidden {
+      display: none;
+    }
+
+    @keyframes shakeStep {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    /* Bottom Helper inside Arena */
+    .arena-footer {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      pointer-events: none;
+    }
+
+    .helper-bar {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .next-char-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 7px;
+      background: #0284c7;
+      color: #fff;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .shift-tag {
+      background: var(--accent);
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .danger-bar-wrap {
+      width: 150px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 5px 10px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+
+    .danger-track {
+      flex: 1;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .danger-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444);
+      transition: width 0.1s linear;
+    }
+
+    /* Event Banner */
+    .event-banner {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.7);
+      z-index: 6;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+      border: 2px solid #f59e0b;
+      color: #fef08a;
+      padding: 8px 22px;
+      border-radius: 999px;
+      font-size: clamp(15px, 3vw, 21px);
+      font-weight: 800;
+      box-shadow: 0 0 35px rgba(245, 158, 11, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      transition: all 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .event-banner.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Game Over / Start Overlay */
+    .overlay-modal {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: rgba(9, 14, 26, 0.86);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .overlay-modal.hidden {
+      display: none;
+    }
+
+    .overlay-title {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 0;
+      color: #f8fafc;
+    }
+
+    .overlay-desc {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin: 0;
+      max-width: 440px;
+    }
+
+    .speed-group {
+      display: flex;
+      gap: 8px;
+      margin: 4px 0;
+    }
+
+    .speed-chip {
+      font-family: var(--font);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .speed-chip.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    /* Virtual Keyboard */
+    .keyboard-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 10px 8px;
+      box-shadow: var(--shadow-md);
+      margin-top: auto;
+    }
+
+    .kb-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding: 0 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .kb-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .kb-row {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .key {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 45px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-bottom-width: 3px;
+      border-radius: 8px;
+      font-family: var(--font);
+      font-size: clamp(13px, 2.7vw, 18px);
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      padding: 0;
+      transition: transform 0.05s ease, background-color 0.1s ease;
+      touch-action: manipulation;
+    }
+
+    .key .sub-en {
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      font-size: 9px;
+      color: #64748b;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .key:hover {
+      background: #283548;
+    }
+
+    .key:active, .key.pressed {
+      transform: translateY(2px);
+      border-bottom-width: 1px;
+      background: #334155;
+    }
+
+    .key.target-key {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+      color: #7dd3fc;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    .key.shift-key {
+      flex: 1.55 1 0;
+      font-size: 13px;
+      font-weight: 700;
+      background: #263349;
+    }
+
+    .key.shift-key.active-shift {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: #d97706;
+    }
+
+    .key.shift-key.hint-shift {
+      box-shadow: 0 0 0 2px var(--accent);
+      border-color: var(--accent);
+      color: #fcd34d;
+    }
+
+    .key.space-key {
+      flex: 5 1 0;
+      font-size: 14px;
+    }
+
+    .key.bksp-key {
+      flex: 1.4 1 0;
+      font-size: 14px;
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: 6px;
+        gap: 8px;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .battle-wrap {
+        height: 255px;
+      }
+      .target-hud {
+        padding: 6px 14px 8px;
+      }
+      .danger-bar-wrap {
+        display: none;
+      }
+      .keyboard-card {
+        padding: 6px 4px;
+      }
+      .kb-row {
+        gap: 2.5px;
+      }
+      .key {
+        height: 42px;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+      .key .sub-en {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header">
+      <div class="brand-group">
+        <div class="brand-icon">🎯</div>
+        <div>
+          <h1 class="brand-title">เกมฝึกพิมพ์เอาชีวิตรอด</h1>
+          <p class="brand-sub">มอนสเตอร์บุกลงมาจากด้านบน! เลือกพิมพ์คำบนหัวตัวไหนก็ได้ด้วยคีย์บอร์ดเพื่อยิงสกัด</p>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="hp-wrap" id="hpBar" title="พลังชีวิตของเรา">
+          <span class="heart">❤️</span>
+          <span class="heart">❤️</span>
+          <span class="heart">❤️</span>
+          <span class="heart">❤️</span>
+          <span class="heart">❤️</span>
+        </div>
+        <div class="stat-pill">
+          <span>กำจัดแล้ว</span>
+          <span class="val" id="killCount">0</span>
+        </div>
+        <div class="stat-pill" title="ความเร็วการพิมพ์ (คำต่อนาที)">
+          <span>⚡ WPM</span>
+          <span class="val" id="wpmCount">0</span>
+        </div>
+        <div class="stat-pill">
+          <span>🔥 คอมโบ</span>
+          <span class="val" id="streakCount">0</span>
+        </div>
+        <select id="layoutSelect" class="btn" style="padding:5px 10px;outline:none;" title="เลือกผังแป้นพิมพ์">
+          <option value="auto">⌨️ เกษมณี (Kedmanee)</option>
+          <option value="pattachote">⌨️ ปัตตะโชติ</option>
+        </select>
+        <button class="btn" id="fullscreenBtn" type="button" title="ขยายโหมดเต็มหน้าจอ">⛶ เต็มจอ</button>
+        <button class="btn btn-primary" id="restartBtn" type="button">เริ่มรอบใหม่ 🔄</button>
+      </div>
+    </header>
+
+    <main class="battle-wrap" id="battleWrap">
+      <canvas id="battleCanvas"></canvas>
+
+      <div class="event-banner" id="eventBanner">⚡ SPECIAL EVENT!</div>
+
+      <div class="arena-footer" style="align-items:flex-end;gap:10px;">
+        <div class="helper-bar">
+          <span>ยิงตัวถัดไป:</span>
+          <span class="next-char-box" id="nextCharBox">-</span>
+          <span class="shift-tag" id="shiftTag" style="display:none;">กดยกแคร่ ⇧</span>
+        </div>
+
+        <div class="target-hud" id="targetHud" style="margin:0 auto;">
+          <span class="target-tag" id="targetTag">พิมพ์คำไหนก็ได้เลย ไม่ต้องคลิก!</span>
+          <div class="word-display" id="wordDisplay" style="font-size:clamp(18px,2.6vw,26px);letter-spacing:1.5px;" aria-live="polite"></div>
+          <div class="char-breakdown hidden" id="charBreakdown" aria-live="polite"></div>
+          <div class="wrong-feedback hidden" id="wrongFeedback" aria-live="assertive"></div>
+        </div>
+
+        <div class="danger-bar-wrap">
+          <span>ระยะประชิด</span>
+          <div class="danger-track"><div class="danger-fill" id="dangerFill"></div></div>
+        </div>
+      </div>
+
+      <!-- Start / Game Over Modal -->
+      <div class="overlay-modal" id="overlayModal">
+        <h2 class="overlay-title" id="modalTitle">พร้อมตั้งป้อมยิงสกัดด้านล่าง!</h2>
+        <p class="overlay-desc" id="modalDesc">ฝูงมอนสเตอร์กำลังดาหน้าลงมาจากข้างบนพร้อมคำบนหัว! ใช้คีย์บอร์ดเลือกพิมพ์คำบนหัวตัวไหนก่อนก็ได้เพื่อหันปืนยิงสกัดก่อนหลุดถึงแนวป้องกันด้านล่าง</p>
+        <div class="speed-group" id="speedGroup">
+          <button type="button" class="speed-chip" data-speed="0.72">ช้า (ฝึกมือ)</button>
+          <button type="button" class="speed-chip active" data-speed="1">ปกติ</button>
+          <button type="button" class="speed-chip" data-speed="1.4">เดือดจัด</button>
+        </div>
+        <button type="button" class="btn btn-primary" id="startGameBtn" style="font-size:16px;padding:10px 28px;">เริ่มเปิดฉากยิง! (กด Enter / Space) 🔫</button>
+      </div>
+      <!-- Hidden IME Input Trap for Bluetooth Keyboards on iPad/Android/macOS when Thai IME is active -->
+      <input
+        type="text"
+        id="imeInput"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        aria-label="ช่องรับเสียงคีย์บอร์ดภาษาไทย"
+        style="position:fixed;left:50%;bottom:2px;width:1px;height:1px;opacity:0.01;border:none;padding:0;margin:0;background:transparent;color:transparent;caret-color:transparent;z-index:-1;"
+      >
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // 1. คำพิเศษทั้ง 18 คำที่ผู้ใช้กำหนด พร้อมท่าไม้ตาย / คัทซีนแอนิเมชันบน Canvas เต็มรูปแบบ
+      const SPECIAL_WORDS = [
+        { word: "หมูทะเลทราย", special: true, eventId: "desert_pig", banner: "🏜️🐖 พายุหมูทะเลทรายพุ่งชนราบ!" },
+        { word: "แทนอย่าเสียงดัง", special: true, eventId: "shush_tan", banner: "🤫🔇 คลื่นสุญญากาศ! แทนอย่าเสียงดัง!" },
+        { word: "ไอดำ", special: true, eventId: "dark_smoke", banner: "🌑⚡ หลุมดำกลืนกินมืดสนิท!" },
+        { word: "แทงข้างหลัง", special: true, eventId: "backstab", banner: "🥷🗡️ วาร์ปฟันข้างหลังทะลุเกราะ!" },
+        { word: "เฟรินหยัน", special: true, eventId: "fern_smirk", banner: "😏✨ รอยยิ้มหยันพิฆาตวิญญาณ!" },
+        { word: "ช้างกินอ้อย", special: true, eventId: "elephant_cane", banner: "🐘🎋 ช้างศึกกระทืบแผ่นดินสะเทือน!" },
+        { word: "อยากกินคิทแคท", special: true, eventId: "kitkat", banner: "🍫💥 หักคิทแคทระเบิดลำแสงช็อกโกแลต!" },
+        { word: "สองต่อสอง", special: true, eventId: "two_vs_two", banner: "⚔️🔥 ร่างแยกคู่หูรุมยิงสองต่อสอง!" },
+        { word: "กวาง", special: true, eventId: "deer_leap", banner: "🦌🌟 กวางเทพกระโจนพุ่งชนสายฟ้า!" },
+        { word: "บักกำปึด", special: true, eventId: "bak_kampued", banner: "💪☄️ หมัดยักษ์บักกำปึดทุบธรณี!" },
+        { word: "บักอิ๋ม", special: true, eventId: "bak_im", banner: "🕺🌈 เลเซอร์ดิสโก้บักอิ๋มถล่มจอ!" },
+        { word: "บ้านอุ่มเหม้า", special: true, eventId: "ban_ummao", banner: "🏡🚀 บั้งไฟบ้านอุ่มเหม้ายิงถล่มเป้าหมาย!" },
+        { word: "บ้านฝั่งแดง", special: true, eventId: "ban_fangdaeng", banner: "🏮🔥 เพลิงโลกันตร์บ้านฝั่งแดงเผาเรียบ!" },
+        { word: "ซอยสลัม", special: true, eventId: "soi_slum", banner: "🛵💨 แก๊งแว้นซอยสลัมเบิ้ลเครื่องชนกระจุย!" },
+        { word: "โรบอท", special: true, eventId: "robot_mode", banner: "🤖⚡ ปืนใหญ่อนุภาคโรบอทเต็มพิกัด!" },
+        { word: "ชีทเดย์", special: true, eventId: "cheat_day", banner: "🍕🍔 อุกกาบาตแคลอรีชีทเดย์ถล่ม!" },
+        { word: "ครูเซฟ", special: true, eventId: "kru_save", banner: "👨‍🏫💾 ครูเซฟกด Ctrl+S เซฟชีวิต +1 หัวใจ!" },
+        { word: "เพื่อนเอ๋ยเพื่อนรัก", special: true, eventId: "best_friend", banner: "🫂💖 พลังมิตรภาพเพื่อนรักยิงเลเซอร์คู่!" }
+      ];
+
+      // 2. คำศัพท์ภาษาไทยปกติทั่วไป คลังคำศัพท์ขนาดใหญ่พิเศษ (กว่า 450 คำ ไม่ซ้ำกันในรอบเดียว!)
+      const SHORT_NORMAL_WORDS = [
+        "ทะเล", "ภูเขา", "ท้องฟ้า", "สายลม", "ต้นไม้", "ดอกไม้", "แม่น้ำ", "ดวงดาว",
+        "ก้อนเมฆ", "แสงแดด", "สายฝน", "น้ำตก", "ชายหาด", "รอยยิ้ม", "ความฝัน", "หัวใจ",
+        "เวลา", "หนังสือ", "ดนตรี", "กาแฟ", "น้ำชา", "ขนมปัง", "ไข่ดาว", "ส้มตำ",
+        "แตงโม", "กล้วยหอม", "มะม่วง", "สับปะรด", "รถไฟ", "เรือใบ", "ดินสอ", "ปากกา",
+        "ยางลบ", "ไม้บรรทัด", "กระเป๋า", "รองเท้า", "เสื้อผ้า", "หมวกกันน็อก", "แว่นตา", "นาฬิกา",
+        "หน้าต่าง", "ประตู", "หลังคา", "กำแพง", "บันได", "ห้องนอน", "ห้องครัว", "ห้องน้ำ",
+        "เก้าอี้", "โซฟา", "เตียงนอน", "หมอนข้าง", "ผ้าห่ม", "โคมไฟ", "พัดลม", "ตู้เย็น",
+        "หม้อหุงข้าว", "กระทะ", "ตะหลิว", "ช้อนส้อม", "จานชาม", "แก้วน้ำ", "ขวดน้ำ", "ถังขยะ",
+        "ไม้กวาด", "ไม้ถูพื้น", "สบู่", "ยาสีฟัน", "แปรงสีฟัน", "แชมพู", "ผ้าเช็ดตัว", "กระจกเงา",
+        "หวีผม", "กรรไกร", "เข็มกลัด", "ร่มชูชีพ", "ลูกโป่ง", "ว่าวไทย", "ลูกบอล", "ไม้เทนนิส",
+        "จักรยาน", "สามล้อ", "รถเมล์", "รถตู้", "เครื่องบิน", "จรวด", "เรือดำน้ำ", "สะพาน",
+        "ถนนหลวง", "ทางม้าลาย", "ไฟจราจร", "ป้ายรถเมล์", "ทางด่วน", "อุโมงค์", "ท่าเรือ", "ชายฝั่ง",
+        "เกาะแก่ง", "ปะการัง", "หอยมุก", "ปลาดาว", "ม้าน้ำ", "โลมา", "ปลาวาฬ", "ฉลาม",
+        "แมงกะพรุน", "หมึกยักษ์", "ปูม้า", "กุ้งเผา", "ปลากะพง", "หอยแครง", "ปลาทู", "ปลาหมึก",
+        "ผีเสื้อ", "แมลงปอ", "หิ่งห้อย", "ผึ้งน้อย", "มดแดง", "เต่าทอง", "ตั๊กแตน", "จิ้งหรีด",
+        "นกแก้ว", "นกฮูก", "นกยูง", "นกพิราบ", "เหยี่ยว", "อินทรี", "หงส์ขาว", "เป็ดย่าง",
+        "ไก่แจ้", "กระต่าย", "กระรอก", "แพนด้า", "จิงโจ้", "โคอาล่า", "ยีราฟ", "ม้าลาย",
+        "สิงโต", "เสือโคร่ง", "หมีขาว", "หมาป่า", "สุนัขจิ้งจอก", "ลิงกัง", "ชะนี", "เต่าทะเล",
+        "จระเข้", "กิ้งก่า", "กบนา", "เขียด", "อึ่งอ่าง", "คางคก", "งูเห่า", "พังพอน",
+        "ทุเรียน", "มังคุด", "เงาะโรงเรียน", "ลำไย", "ลิ้นจี่", "ลองกอง", "ชมพู่", "ฝรั่งแช่บ๊วย",
+        "มะละกอ", "ส้มโอ", "มะพร้าว", "ขนุน", "น้อยหน่า", "พุทรา", "สตรอว์เบอร์รี", "เชอร์รี",
+        "องุ่น", "กีวี", "อะโวคาโด", "ทับทิม", "ลูกพลับ", "ลูกท้อ", "แคนตาลูป", "เสาวรส",
+        "ข้าวผัด", "ผัดไทย", "ต้มยำกุ้ง", "แกงเขียวหวาน", "แกงส้ม", "พะแนง", "มัสมั่น", "ลาบหมู",
+        "น้ำตกหมู", "ไก่ย่าง", "ข้าวเหนียว", "หมูปิ้ง", "ลูกชิ้น", "บะหมี่", "เกี๊ยวน้ำ", "สุกี้",
+        "ชาบู", "หมูกระทะ", "ข้าวมันไก่", "ข้าวขาหมู", "ข้าวหมูแดง", "โจ๊กหมู", "ปาท่องโก๋", "น้ำเต้าหู้",
+        "ลอดช่อง", "ทับทิมกรอบ", "บัวลอย", "กล้วยบวชชี", "ข้าวเหนียวมูน", "ทองหยิบ", "ทองหยอด", "ฝอยทอง",
+        "ขนมครก", "ขนมเบื้อง", "ขนมชั้น", "สังขยา", "ไอศกรีม", "ช็อกโกแลต", "คุกกี้", "โดนัท",
+        "สายรุ้ง", "พายุฝน", "ฟ้าแลบ", "ฟ้าร้อง", "หิมะตก", "น้ำค้าง", "หมอกหนา", "ลมหนาว",
+        "ฤดูร้อน", "ฤดูฝน", "ฤดูหนาว", "ใบไม้ผลิ", "ใบไม้ร่วง", "พระอาทิตย์", "พระจันทร์", "ทางช้างเผือก",
+        "ดาวเสาร์", "ดาวอังคาร", "ดาวพุธ", "ดาวศุกร์", "อุกกาบาต", "ดาวหาง", "อวกาศ", "นักบิน",
+        "คุณหมอ", "พยาบาล", "ตำรวจ", "ทหาร", "นักดับเพลิง", "เชฟอาหาร", "จิตรกร", "นักดนตรี",
+        "นักร้อง", "นักกีฬา", "วิศวกร", "สถาปนิก", "ทนายความ", "ผู้พิพากษา", "เกษตรกร", "ชาวประมง",
+        "เพชรพลอย", "ทองคำ", "ทับทิมแดง", "มรกต", "ไพลิน", "ไข่มุก", "สมบัติ", "แผนที่",
+        "เข็มทิศ", "กล้องส่องทางไกล", "ไฟฉาย", "เต็นท์สนาม", "กองไฟ", "เดินป่า", "ปีนเขา", "ล่องแก่ง"
+      ];
+
+      const LONG_NORMAL_WORDS = [
+        "โรงเรียน", "คอมพิวเตอร์", "ประเทศไทย", "สวัสดีครับ", "ขอบคุณมาก",
+        "ตั้งใจเรียน", "ออกกำลังกาย", "อ่านหนังสือ", "อากาศสดใส", "เดินทางปลอดภัย",
+        "พัฒนาตนเอง", "ความพยายาม", "ท้องฟ้าสีคราม", "ทะเลสวยงาม", "ภูเขาสูงใหญ่",
+        "ดื่มน้ำสะอาด", "พักผ่อนเพียงพอ", "ทำงานร่วมกัน", "ความสำเร็จ", "วิทยาศาสตร์",
+        "คณิตศาสตร์", "ภาษาอังกฤษ", "สวนสาธารณะ", "สถานีรถไฟ", "โรงพยาบาล",
+        "ซุปเปอร์มาร์เก็ต", "โทรศัพท์มือถือ", "อินเทอร์เน็ต", "จักรยานยนต์", "รถยนต์ไฟฟ้า",
+        "พลังงานสะอาด", "สิ่งแวดล้อม", "รักษากติกา", "ตรงต่อเวลา", "ช่วยเหลือกัน",
+        "ปัญญาประดิษฐ์", "ระบบคลาวด์", "ฐานข้อมูล", "ความปลอดภัยไซเบอร์", "เขียนโปรแกรม",
+        "นักพัฒนาซอฟต์แวร์", "เครือข่ายไร้สาย", "ดาวเทียมสื่อสาร", "หุ่นยนต์อัตโนมัติ", "พลังงานแสงอาทิตย์",
+        "กังหันลมผลิตไฟ", "เขื่อนเก็บกักน้ำ", "ทรัพยากรธรรมชาติ", "ภาวะโลกร้อน", "ปลูกป่าชายเลน",
+        "คัดแยกขยะรีไซเคิล", "ลดใช้ถุงพลาสติก", "ประหยัดพลังงาน", "อุทยานแห่งชาติ", "มรดกโลกทางธรรมชาติ",
+        "น้ำตกเจ็ดสาวน้อย", "ดอยอินทนนท์", "ภูกระดึงจังหวัดเลย", "หมู่เกาะสิมิลัน", "อ่าวพังงาอันดามัน",
+        "สามพันโบกอุบล", "วัดพระแก้วมรกต", "พระบรมมหาราชวัง", "ตลาดน้ำดำเนินสะดวก", "เยาวราชกรุงเทพ",
+        "เชียงใหม่เมืองเหนือ", "ขอนแก่นแดนอีสาน", "ภูเก็ตไข่มุกอันดามัน", "ชลบุรีพัทยาใต้", "นครราชสีมาโคราช",
+        "พระนครศรีอยุธยา", "สุโขทัยเมืองเก่า", "กาญจนบุรีสะพานข้ามแม่น้ำแคว", "เชียงรายสามเหลี่ยมทองคำ", "สุราษฎร์ธานีเกาะสมุย",
+        "รับประทานอาหารเช้า", "ทานผักผลไม้ทุกวัน", "แปรงฟันก่อนเข้านอน", "ล้างมือให้สะอาดเสมอ", "ตรวจสุขภาพประจำปี",
+        "นอนหลับวันละแปดชั่วโมง", "ยืดเหยียดกล้ามเนื้อ", "วิ่งจ็อกกิ้งยามเช้า", "ปั่นจักรยานรอบบึง", "ว่ายน้ำคลายร้อน",
+        "แบดมินตันคู่ผสม", "ฟุตบอลทีมชาติไทย", "วอลเลย์บอลหญิง", "บาสเกตบอลสามแต้ม", "ศิลปะแม่ไม้มวยไทย",
+        "พิพิธภัณฑ์วิทยาศาสตร์", "ท้องฟ้าจำลองกรุงเทพ", "หอศิลปวัฒนธรรม", "ห้องสมุดประชาชน", "ศูนย์การประชุมแห่งชาติ",
+        "ท่าอากาศยานสุวรรณภูมิ", "รถไฟฟ้ามหานคร", "รถไฟความเร็วสูง", "ทางพิเศษระหว่างเมือง", "สะพานพระรามแปด",
+        "ความสามัคคีคือพลัง", "ความซื่อสัตย์สุจริต", "ความกตัญญูกตเวที", "มีสติรอบคอบในการคิด", "แก้ไขปัญหาเฉพาะหน้า",
+        "การบริหารจัดการเวลา", "วางแผนการเงินล่วงหน้า", "เก็บออมวันละนิดจิตแจ่มใส", "ลงทุนเพื่ออนาคต", "เศรษฐกิจพอเพียง",
+        "ผู้ประกอบการรุ่นใหม่", "ความคิดสร้างสรรค์", "การทำงานเป็นทีมเวิร์ก", "สื่อสารอย่างชัดเจน", "รับฟังความคิดเห็นผู้อื่น",
+        "เรียนรู้สิ่งใหม่ตลอดชีวิต", "ฝึกฝนทักษะภาษาที่สาม", "การถ่ายภาพธรรมชาติ", "ตัดต่อวิดีโอคุณภาพสูง", "ออกแบบกราฟิกดีไซน์",
+        "เครื่องดนตรีไทยเดิม", "ระนาดเอกเสียงใส", "ซอสามสายไพเราะ", "ขลุ่ยเพียงออเป่าเพลิน", "กีตาร์โปร่งริมทะเล",
+        "เปียโนคลาสสิกบรรเลง", "วงดุริยางค์ซิมโฟนี", "เทศกาลสงกรานต์ไทย", "ประเพณีลอยกระทง", "บุญบั้งไฟเดือนหก",
+        "แห่เทียนพรรษาอุบล", "ผีตาโขนด่านซ้าย", "ไหลเรือไฟนครพนม", "ยี่เป็งโคมลอยล้านนา", "ตักบาตรเทโวโรหณะ",
+        "กะเพราไก่ไข่ดาวไม่สุก", "ส้มตำไทยใส่ปูไม่เผ็ด", "ต้มข่าไก่ใส่เห็ดฟาง", "ปลากะพงทอดน้ำปลา", "กุ้งอบวุ้นเส้นหม้อดิน",
+        "หอยแมลงภู่อบหม้อดิน", "หมูกรอบคั่วพริกเกลือ", "ผัดผักบุ้งไฟแดงกรอบ", "ไข่เจียวหมูสับร้อนๆ", "แกงจืดเต้าหู้หมูสับ",
+        "ก๋วยเตี๋ยวเรือน้ำตกข้น", "เย็นตาโฟต้มยำเครื่องแน่น", "ราดหน้าเส้นใหญ่หมูหมัก", "ผัดซีอิ๊วหมูนุ่มเส้นเหนียว", "ขนมจีนน้ำยากะทิใต้",
+        "ข้าวซอยไก่เชียงใหม่", "ไส้อั่วน้ำพริกหนุ่มแคบหมู", "คั่วกลิ้งหมูสับเผ็ดร้อน", "แกงไตปลาปักษ์ใต้แท้", "ข้าวยำปักษ์ใต้สมุนไพร",
+        "กาแฟสดคั่วบดหอมกรุ่น", "ชาเขียวมัทฉะลาเต้เย็น", "โกโก้ปั่นเข้มข้นหวานน้อย", "น้ำมะนาวโซดาซ่าสดชื่น", "น้ำแตงโมปั่นคลายร้อน",
+        "สมูทตี้ผลไม้รวมเพื่อสุขภาพ", "ครัวซองต์เนยสดฝรั่งเศส", "เค้กช็อกโกแลตหน้านิ่ม", "บิงซูสายไหมสตรอว์เบอร์รี", "วาฟเฟิลอบร้อนราดน้ำผึ้ง"
+      ];
+
+      // ประเภทมอนสเตอร์ทั้ง 7 แบบตามคำสั่ง: หมู, กวาง, แมว, อ้อย, เงามืด, แอปเปิ้ล, เลข2
+      const MONSTER_TYPES = ["pig", "deer", "cat", "cane", "shadow", "apple", "num2"];
+
+      function pickMonsterTypeForItem(item, indexSeed) {
+        if (item.special) {
+          if (item.eventId === "desert_pig") return "pig";
+          if (item.eventId === "deer_leap") return "deer";
+          if (item.eventId === "elephant_cane") return "cane";
+          if (item.eventId === "dark_smoke" || item.eventId === "backstab") return "shadow";
+          if (item.eventId === "two_vs_two") return "num2";
+          if (item.eventId === "cheat_day" || item.eventId === "kitkat") return "apple";
+          if (item.eventId === "soi_slum") return "cat";
+        }
+        return MONSTER_TYPES[indexSeed % MONSTER_TYPES.length];
+      }
+
+      // 3. แป้นพิมพ์เกษมณี
+      const KB_LAYOUT = [
+        [
+          ["ๅ", "+", "1"], ["/", "๑", "2"], ["-", "๒", "3"], ["ภ", "๓", "4"],
+          ["ถ", "๔", "5"], ["ุ", "ู", "6"], ["ึ", "฿", "7"], ["ค", "๕", "8"],
+          ["ต", "๖", "9"], ["จ", "๗", "0"], ["ข", "๘", "-"], ["ช", "๙", "="]
+        ],
+        [
+          ["ๆ", "๐", "q"], ["ไ", "\"", "w"], ["ำ", "ฎ", "e"], ["พ", "ฑ", "r"],
+          ["ะ", "ธ", "t"], ["ั", "ํ", "y"], ["ี", "๊", "u"], ["ร", "ณ", "i"],
+          ["น", "ฯ", "o"], ["ย", "ญ", "p"], ["บ", "ฐ", "["], ["ล", ",", "]"], ["ฃ", "ฅ", "\\"]
+        ],
+        [
+          ["ฟ", "ฤ", "a"], ["ห", "ฆ", "s"], ["ก", "ฏ", "d"], ["ด", "โ", "f"],
+          ["เ", "ฌ", "g"], ["้", "็", "h"], ["่", "๋", "j"], ["า", "ษ", "k"],
+          ["ส", "ศ", "l"], ["ว", "ซ", ";"], ["ง", ".", "'"]
+        ],
+        [
+          ["ผ", "(", "z"], ["ป", ")", "x"], ["แ", "ฉ", "c"], ["อ", "ฮ", "v"],
+          ["ิ", "ฺ", "b"], ["ื", "์", "n"], ["ท", "?", "m"], ["ม", "ฒ", ","],
+          ["ใ", "ฬ", "."], ["ฝ", "ฦ", "/"]
+        ]
+      ];
+
+      const CODE_TO_THAI_KEDMANEE = {
+        "Digit1": ["ๅ", "+"], "Digit2": ["/", "๑"], "Digit3": ["-", "๒"], "Digit4": ["ภ", "๓"],
+        "Digit5": ["ถ", "๔"], "Digit6": ["ุ", "ู"], "Digit7": ["ึ", "฿"], "Digit8": ["ค", "๕"],
+        "Digit9": ["ต", "๖"], "Digit0": ["จ", "๗"], "Minus": ["ข", "๘"], "Equal": ["ช", "๙"],
+        "KeyQ": ["ๆ", "๐"], "KeyW": ["ไ", "\""], "KeyE": ["ำ", "ฎ"], "KeyR": ["พ", "ฑ"],
+        "KeyT": ["ะ", "ธ"], "KeyY": ["ั", "ํ"], "KeyU": ["ี", "๊"], "KeyI": ["ร", "ณ"],
+        "KeyO": ["น", "ฯ"], "KeyP": ["ย", "ญ"], "BracketLeft": ["บ", "ฐ"], "BracketRight": ["ล", ","], "Backslash": ["ฃ", "ฅ"],
+        "KeyA": ["ฟ", "ฤ"], "KeyS": ["ห", "ฆ"], "KeyD": ["ก", "ฏ"], "KeyF": ["ด", "โ"],
+        "KeyG": ["เ", "ฌ"], "KeyH": ["้", "็"], "KeyJ": ["่", "๋"], "KeyK": ["า", "ษ"],
+        "KeyL": ["ส", "ศ"], "Semicolon": ["ว", "ซ"], "Quote": ["ง", "."],
+        "KeyZ": ["ผ", "("], "KeyX": ["ป", ")"], "KeyC": ["แ", "ฉ"], "KeyV": ["อ", "ฮ"],
+        "KeyB": ["ิ", "ฺ"], "KeyN": ["ื", "์"], "KeyM": ["ท", "?"], "Comma": ["ม", "ฒ"],
+        "Period": ["ใ", "ฬ"], "Slash": ["ฝ", "ฦ"], "Space": [" ", " "]
+      };
+
+      // ผังแป้นปัตตะโชติ (เผื่อตั้งค่าแป้นบลูทูธเป็นปัตตะโชติ)
+      const CODE_TO_THAI_PATTACHOTE = {
+        "Digit2": ["๒", "\""], "Digit3": ["๓", "/"], "Digit4": ["๔", ","], "Digit5": ["๕", "?"],
+        "Digit6": ["ู", "ุ"], "Digit7": ["๗", "_"], "Digit8": ["๘", "."], "Digit9": ["๙", "("],
+        "Digit0": ["๐", ")"], "Minus": ["๑", "-"], "Equal": ["๖", "%"],
+        "KeyQ": ["็", "๊"], "KeyW": ["ต", "ฤ"], "KeyE": ["ย", "ๆ"], "KeyR": ["อ", "ญ"],
+        "KeyT": ["ร", "ษ"], "KeyY": ["่", "ึ"], "KeyU": ["ด", "ฝ"], "KeyI": ["ม", "ซ"],
+        "KeyO": ["ว", "ถ"], "KeyP": ["แ", "ฒ"], "BracketLeft": ["ใ", "ฯ"], "BracketRight": ["ฌ", "ฦ"],
+        "KeyA": ["้", "๋"], "KeyS": ["ท", "ธ"], "KeyD": ["ง", "ำ"], "KeyF": ["ก", "ณ"],
+        "KeyG": ["ั", "์"], "KeyH": ["ี", "ื"], "KeyJ": ["า", "ผ"], "KeyK": ["น", "ช"],
+        "KeyL": ["เ", "โ"], "Semicolon": ["ไ", "ฆ"], "Quote": ["ข", "ฑ"],
+        "KeyZ": ["บ", "ฎ"], "KeyX": ["ป", "ฏ"], "KeyC": ["ล", "ฐ"], "KeyV": ["ห", "ภ"],
+        "KeyB": ["ิ", "ั"], "KeyN": ["ค", "ศ"], "KeyM": ["ส", "ฮ"], "Comma": ["ะ", "ฟ"],
+        "Period": ["จ", "ฉ"], "Slash": ["พ", "ฬ"], "Space": [" ", " "]
+      };
+
+      const CHAR_META = {};
+      KB_LAYOUT.forEach((row) => {
+        row.forEach(([normalChar, shiftChar]) => {
+          CHAR_META[normalChar] = { needShift: false };
+          CHAR_META[shiftChar] = { needShift: true };
+        });
+      });
+      CHAR_META[" "] = { needShift: false };
+
+      const COMBINING_REGEX = /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/;
+
+      const THAI_MARK_NAMES = {
+        "ั": "ไม้หันอากาศ",
+        "ิ": "สระอิ",
+        "ี": "สระอี",
+        "ึ": "สระอึ",
+        "ื": "สระอือ",
+        "ุ": "สระอุ",
+        "ู": "สระอู",
+        "็": "ไม้ไต่คู้",
+        "่": "ไม้เอก",
+        "้": "ไม้โท",
+        "๊": "ไม้ตรี",
+        "๋": "ไม้จัตวา",
+        "์": "ไม้ทัณฑฆาต (การันต์)",
+        "ํ": "นิคหิต",
+        "ำ": "สระอำ"
+      };
+
+      function formatCharChip(ch, showName = false) {
+        if (!ch) return "";
+        if (ch === " ") return "เว้นวรรค";
+        const isComb = COMBINING_REGEX.test(ch);
+        const visual = isComb ? "◌" + ch : ch;
+        const markName = THAI_MARK_NAMES[ch];
+        if (showName && markName) return `${visual} (${markName})`;
+        return visual;
+      }
+
+      // DOM
+      const canvas = document.getElementById("battleCanvas");
+      const ctx = canvas.getContext("2d");
+      const battleWrap = document.getElementById("battleWrap");
+      const targetHud = document.getElementById("targetHud");
+      const targetTag = document.getElementById("targetTag");
+      const wordDisplayEl = document.getElementById("wordDisplay");
+      const charBreakdownEl = document.getElementById("charBreakdown");
+      const wrongFeedbackEl = document.getElementById("wrongFeedback");
+      const nextCharBoxEl = document.getElementById("nextCharBox");
+      const shiftTagEl = document.getElementById("shiftTag");
+      const dangerFillEl = document.getElementById("dangerFill");
+      const eventBannerEl = document.getElementById("eventBanner");
+      const hpBarEl = document.getElementById("hpBar");
+      const killCountEl = document.getElementById("killCount");
+      const wpmCountEl = document.getElementById("wpmCount");
+      const streakCountEl = document.getElementById("streakCount");
+      const layoutSelectEl = document.getElementById("layoutSelect");
+      const imeInputEl = document.getElementById("imeInput");
+      const fullscreenBtn = document.getElementById("fullscreenBtn");
+      const restartBtn = document.getElementById("restartBtn");
+      const overlayModal = document.getElementById("overlayModal");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalDesc = document.getElementById("modalDesc");
+      const startGameBtn = document.getElementById("startGameBtn");
+      const speedGroup = document.getElementById("speedGroup");
+
+      // Game State
+      let gameState = "ready"; // ready | playing | gameover
+      let speedMultiplier = 1;
+      let maxHp = 5;
+      let hp = 5;
+      let kills = 0;
+      let streak = 0;
+      let correctCharsTyped = 0;
+      let typingStartTime = null;
+      let currentWpm = 0;
+
+      function updateWpmDisplay() {
+        if (!typingStartTime || correctCharsTyped === 0) {
+          currentWpm = 0;
+          wpmCountEl.textContent = "0";
+          return;
+        }
+        const elapsedMin = Math.max((performance.now() - typingStartTime) / 60000, 0.02);
+        currentWpm = Math.round((correctCharsTyped / 5) / elapsedMin);
+        wpmCountEl.textContent = String(currentWpm);
+      }
+
+      let wordDeck = [];
+      let deckIndex = 0;
+      let enemies = []; // Multi-enemy array!
+      let typedBuffer = ""; // ผู้เล่นอยากพิมพ์อะไรพิมพ์เลย ระบบเทียบกับคำบนหัวมอนทุกตัวแบบเรียลไทม์ ไม่ต้องคลิกเลือก!
+      let lockedEnemyId = null;
+      let enemySeq = 1;
+      let spawnCooldown = 0;
+
+      // Top-down Shooter Entities on Canvas (Hero stands in the center of a wide 360° arena)
+      let cw = 800;
+      let ch = 360;
+      let heroX = 400;
+      let heroY = 200;
+      let heroAngle = 0;
+      let heroRecoil = 0;
+      let muzzleFlash = 0;
+      let heroHurtFlash = 0;
+      let cloneTimer = 0;
+      let shieldHits = 0;
+      let freezeTimer = 0;
+      let slowTimer = 0;
+      let robotTurretTimer = 0;
+      let robotTurretCd = 0;
+      let screenShake = 0;
+      let skyTint = null;
+
+      let bullets = [];
+      let particles = [];
+      let shockwaves = [];
+      let laserBeams = [];
+      let customActors = [];
+      let bannerTimer = null;
+
+      function getLockedEnemy() {
+        if (lockedEnemyId === null) return null;
+        return enemies.find((e) => e.id === lockedEnemyId) || null;
+      }
+
+      function getPreviewEnemy() {
+        const locked = getLockedEnemy();
+        if (locked) return locked;
+        if (enemies.length === 0) return null;
+        // Show closest enemy in HUD when none locked yet
+        let closest = enemies[0];
+        let minD = Math.hypot(closest.x - heroX, closest.y - heroY);
+        for (let i = 1; i < enemies.length; i++) {
+          const d = Math.hypot(enemies[i].x - heroX, enemies[i].y - heroY);
+          if (d < minD) {
+            minD = d;
+            closest = enemies[i];
+          }
+        }
+        return closest;
+      }
+
+      // Audio Synthesizer (Gunshots, Explosions, Special FX)
+      let audioCtx = null;
+      function getAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
+      function sfxLaserShot() {
+        try {
+          const ac = getAudio();
+          if (!ac) return;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(880, ac.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(190, ac.currentTime + 0.075);
+          gain.gain.setValueAtTime(0.08, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.075);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start();
+          osc.stop(ac.currentTime + 0.08);
+        } catch (e) {}
+      }
+
+      function sfxExplosion(big = false) {
+        try {
+          const ac = getAudio();
+          if (!ac) return;
+          const dur = big ? 0.45 : 0.22;
+          const bufferSize = ac.sampleRate * dur;
+          const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.8);
+          }
+          const noise = ac.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = ac.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(big ? 750 : 480, ac.currentTime);
+
+          const gain = ac.createGain();
+          gain.gain.setValueAtTime(big ? 0.22 : 0.12, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(ac.destination);
+          noise.start();
+        } catch (e) {}
+      }
+
+      function sfxMiss() {
+        try {
+          const ac = getAudio();
+          if (!ac) return;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(140, ac.currentTime);
+          gain.gain.setValueAtTime(0.07, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.11);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start();
+          osc.stop(ac.currentTime + 0.11);
+        } catch (e) {}
+      }
+
+      function sfxHurt() {
+        sfxExplosion(false);
+        try {
+          const ac = getAudio();
+          if (!ac) return;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(210, ac.currentTime);
+          osc.frequency.linearRampToValueAtTime(75, ac.currentTime + 0.3);
+          gain.gain.setValueAtTime(0.14, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.3);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start();
+          osc.stop(ac.currentTime + 0.3);
+        } catch (e) {}
+      }
+
+      // Resize Canvas: ตัวเรายืนปักหลักด้านล่างสุดของจอ มอนสเตอร์บุกลงมาจากด้านบน!
+      function resizeCanvas() {
+        const rect = battleWrap.getBoundingClientRect();
+        cw = rect.width;
+        ch = rect.height;
+        heroX = cw * 0.5;
+        heroY = Math.max(ch - 108, 220);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = cw * dpr;
+        canvas.height = ch * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      // Deck Builder: ผสมคำสั้น + คำยาว + บอสคำพิเศษทั้ง 18 คำแบบไม่ซ้ำในรอบเดียวกัน
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function buildDeck() {
+        const specials = shuffleArray(SPECIAL_WORDS);
+        const shorts = shuffleArray(
+          SHORT_NORMAL_WORDS.map((w) => ({ word: w, special: false, isShort: true, eventId: "normal", banner: "" }))
+        );
+        const longs = shuffleArray(
+          LONG_NORMAL_WORDS.map((w) => ({ word: w, special: false, isShort: false, eventId: "normal", banner: "" }))
+        );
+        const deck = [];
+        let s = 0, sh = 0, lg = 0;
+        // สลับคำสั้นกับคำยาวมาคู่กันในสนาม และแทรกบอสคำพิเศษทุกๆ 5-6 ตัว
+        while (s < specials.length || sh < shorts.length || lg < longs.length) {
+          for (let k = 0; k < 2; k++) {
+            if (sh < shorts.length) deck.push(shorts[sh++]);
+            if (lg < longs.length) deck.push(longs[lg++]);
+          }
+          if (sh < shorts.length) deck.push(shorts[sh++]);
+          if (s < specials.length) {
+            deck.push(specials[s++]);
+          } else if (sh >= shorts.length && lg >= longs.length) {
+            break;
+          }
+        }
+        return deck;
+      }
+
+      function updateHpUI() {
+        const hearts = hpBarEl.querySelectorAll(".heart");
+        hearts.forEach((h, idx) => {
+          if (idx < hp) h.classList.remove("lost");
+          else h.classList.add("lost");
+        });
+      }
+
+      function startNewGame() {
+        hp = maxHp;
+        kills = 0;
+        streak = 0;
+        correctCharsTyped = 0;
+        typingStartTime = null;
+        currentWpm = 0;
+        killCountEl.textContent = "0";
+        wpmCountEl.textContent = "0";
+        streakCountEl.textContent = "0";
+        updateHpUI();
+
+        enemies = [];
+        typedBuffer = "";
+        lockedEnemyId = null;
+        spawnCooldown = 0;
+        bullets = [];
+        particles = [];
+        shockwaves = [];
+        laserBeams = [];
+        customActors = [];
+        cloneTimer = 0;
+        shieldHits = 0;
+        freezeTimer = 0;
+        slowTimer = 0;
+        robotTurretTimer = 0;
+        robotTurretCd = 0;
+        skyTint = null;
+
+        wordDeck = buildDeck();
+        deckIndex = 0;
+        gameState = "playing";
+        overlayModal.classList.add("hidden");
+
+        // ปล่อยมอนสเตอร์ระลอกแรกออกมาพร้อมกัน 3 ตัว (มีทั้งคำสั้นและคำยาวให้ตัดสินใจเลือกยิง!)
+        spawnOneEnemy();
+        spawnOneEnemy();
+        spawnOneEnemy();
+        refreshHudAndKeyboard();
+        keepImeFocused();
+      }
+
+      function spawnOneEnemy() {
+        if (gameState !== "playing") return;
+        const maxActive = Math.min(4, 3 + Math.floor(kills / 12));
+        if (enemies.length >= maxActive) return;
+
+        // Avoid duplicate first character among active enemies when possible so typing 1st char cleanly picks target!
+        const usedFirstChars = new Set(enemies.map((e) => e.chars[0]));
+        let chosenIdx = -1;
+        for (let scan = 0; scan < 8; scan++) {
+          const idx = (deckIndex + scan) % wordDeck.length;
+          const candidate = wordDeck[idx];
+          const firstCh = Array.from(candidate.word)[0];
+          if (!usedFirstChars.has(firstCh)) {
+            chosenIdx = idx;
+            if (idx !== deckIndex % wordDeck.length) {
+              const tmp = wordDeck[deckIndex % wordDeck.length];
+              wordDeck[deckIndex % wordDeck.length] = wordDeck[idx];
+              wordDeck[idx] = tmp;
+            }
+            break;
+          }
+        }
+        if (deckIndex >= wordDeck.length) {
+          wordDeck = buildDeck();
+          deckIndex = 0;
+        }
+        const item = wordDeck[deckIndex++];
+        const chars = Array.from(item.word);
+
+        // เกิดจากด้านบนของจอ แยกเข้าเลนซ้าย-กลาง-ขวา ไม่ทับกัน เพื่อให้เห็นป้ายคำบนหัวชัดทุกตัว!
+        const laneCount = 5;
+        const laneWidth = (cw - 160) / laneCount;
+        let bestX = cw * 0.5;
+        let bestClearance = -1;
+        for (let attempt = 0; attempt < 7; attempt++) {
+          const candX = 80 + Math.random() * Math.max(120, cw - 160);
+          let minHorizontalGap = 9999;
+          for (const other of enemies) {
+            if (other.y < 180) {
+              minHorizontalGap = Math.min(minHorizontalGap, Math.abs(other.x - candX));
+            }
+          }
+          if (minHorizontalGap > bestClearance) {
+            bestClearance = minHorizontalGap;
+            bestX = candX;
+          }
+        }
+
+        const sx = bestX;
+        const sy = 44;
+        const dx = (heroX + (sx - heroX) * 0.14) - sx;
+        const dy = heroY - sy;
+        const dist = Math.max(180, Math.hypot(dx, dy));
+
+        // คำสั้นวิ่งเร็วประชิดไว! คำยาวเดินช้าแต่ถึก ให้ผู้เล่นตัดสินใจเลือกเก็บ
+        const len = Math.max(chars.length, 3);
+        const ramp = 1 + Math.min(kills * 0.01, 0.4);
+        const baseSec = item.special
+          ? Math.max(10.0, len * 0.95 + 5.2)
+          : (len <= 5 ? Math.max(7.2, len * 1.15 + 3.5) : Math.max(11.0, len * 0.95 + 5.0));
+        const spd = dist / (baseSec / (speedMultiplier * ramp));
+
+        enemies.push({
+          id: enemySeq++,
+          item,
+          chars,
+          progress: 0,
+          x: sx,
+          y: sy,
+          vx: (dx / dist) * spd,
+          vy: (dy / dist) * spd,
+          speed: spd,
+          startDist: dist,
+          radius: item.special ? 27 : 21,
+          isBoss: item.special,
+          monsterType: pickMonsterTypeForItem(item, enemySeq),
+          hitFlash: 0,
+          bobPhase: Math.random() * Math.PI * 2
+        });
+      }
+
+      function groupIntoClusters(chars) {
+        const clusters = [];
+        chars.forEach((ch, index) => {
+          if (COMBINING_REGEX.test(ch) && clusters.length > 0) {
+            clusters[clusters.length - 1].indices.push(index);
+            clusters[clusters.length - 1].text += ch;
+          } else {
+            clusters.push({
+              text: ch === " " ? "␣" : ch,
+              indices: [index]
+            });
+          }
+        });
+        return clusters;
+      }
+
+      function refreshHudAndKeyboard(wrongFlash = false, wrongPressedChar = "") {
+        renderWordDisplay(wrongFlash, wrongPressedChar);
+      }
+
+      function renderWordDisplay(wrongFlash = false, wrongPressedChar = "") {
+        const focusEnemy = getPreviewEnemy();
+
+        if (enemies.length === 0) {
+          targetHud.classList.remove("boss-lock");
+          targetTag.className = "target-tag";
+          targetTag.textContent = "กำลังค้นหาเป้าหมาย...";
+          wordDisplayEl.innerHTML = "";
+          charBreakdownEl.classList.add("hidden");
+          wrongFeedbackEl.classList.add("hidden");
+          nextCharBoxEl.textContent = "-";
+          shiftTagEl.style.display = "none";
+          return;
+        }
+
+        // แสดงช่องข้อความที่เราพิมพ์สดๆ (Free-Type Input Buffer) ไม่ต้องคลิกเลือกตัวไหนเลย อยากพิมพ์คำไหนพิมพ์เลย!
+        const matchCount = typedBuffer ? enemies.filter((e) => e.item.word.startsWith(typedBuffer)).length : 0;
+
+        if (focusEnemy && focusEnemy.isBoss && typedBuffer && focusEnemy.item.word.startsWith(typedBuffer)) {
+          targetHud.classList.add("boss-lock");
+          targetTag.className = "target-tag special";
+          targetTag.textContent = "🔥 กำลังรัวยิงบอสคำพิเศษ!";
+        } else {
+          targetHud.classList.remove("boss-lock");
+          targetTag.className = "target-tag";
+          targetTag.textContent = typedBuffer
+            ? `🎯 ตรงกับมอนสเตอร์ ${matchCount} ตัว (Backspace ลบ / Esc ล้างคำใหม่)`
+            : "⌨️ อยากยิงตัวไหน พิมพ์คำบนหัวตัวนั้นได้เลย ไม่ต้องคลิก!";
+        }
+
+        // หากกำลังพิมพ์ตรงกับมอนสเตอร์ตัวใดตัวหนึ่ง ให้โชว์คำเต็มของตัวนั้นพร้อมไฮไลต์ส่วนที่พิมพ์ไปแล้ว
+        if (focusEnemy && typedBuffer && focusEnemy.item.word.startsWith(typedBuffer)) {
+          const tChars = focusEnemy.chars;
+          const cCur = Array.from(typedBuffer).length;
+          const clusters = groupIntoClusters(tChars);
+          wordDisplayEl.innerHTML = "";
+          let activeCluster = null;
+
+          clusters.forEach((cl) => {
+            const span = document.createElement("span");
+            const firstIdx = cl.indices[0];
+            const lastIdx = cl.indices[cl.indices.length - 1];
+
+            let stateClass = "pending";
+            if (lastIdx < cCur) stateClass = "done";
+            else if (cCur >= firstIdx && cCur <= lastIdx) {
+              stateClass = wrongFlash ? "wrong" : "active";
+              activeCluster = cl;
+            }
+
+            span.className = "cluster " + stateClass;
+            span.textContent = cl.text;
+            wordDisplayEl.appendChild(span);
+          });
+
+          if (activeCluster && activeCluster.indices.length > 1) {
+            charBreakdownEl.classList.remove("hidden");
+            charBreakdownEl.innerHTML = `<span style="color:#94a3b8;font-size:12px;">ลำดับพิมพ์:</span>`;
+            activeCluster.indices.forEach((idx, stepPos) => {
+              if (stepPos > 0) {
+                const arr = document.createElement("span");
+                arr.className = "step-arrow";
+                arr.textContent = "→";
+                charBreakdownEl.appendChild(arr);
+              }
+              const chip = document.createElement("span");
+              const subCh = tChars[idx];
+              if (idx < cCur) {
+                chip.className = "step-chip done";
+                chip.textContent = "✓ " + formatCharChip(subCh, false);
+              } else if (idx === cCur) {
+                chip.className = "step-chip " + (wrongFlash ? "wrong" : "current");
+                chip.textContent = formatCharChip(subCh, true);
+              } else {
+                chip.className = "step-chip";
+                chip.textContent = formatCharChip(subCh, false);
+              }
+              charBreakdownEl.appendChild(chip);
+            });
+          } else {
+            charBreakdownEl.classList.add("hidden");
+            charBreakdownEl.innerHTML = "";
+          }
+
+          const nextCh = tChars[cCur];
+          if (nextCh) {
+            nextCharBoxEl.textContent = formatCharChip(nextCh, true);
+            const meta = CHAR_META[nextCh];
+            shiftTagEl.style.display = meta && meta.needShift ? "inline-block" : "none";
+          } else {
+            nextCharBoxEl.textContent = "💥";
+            shiftTagEl.style.display = "none";
+          }
+        } else {
+          // ตอนยังไม่ได้เริ่มพิมพ์คำไหน ให้โชว์ช่องพร้อมรับคำอิสระ ไม่บังคับเลือกตัวเดียว!
+          wordDisplayEl.innerHTML = `<span style="color:#64748b;font-weight:600;font-size:16px;">[ พิมพ์คำบนหัวตัวไหนก็ได้... ]</span>`;
+          charBreakdownEl.classList.add("hidden");
+          charBreakdownEl.innerHTML = "";
+          nextCharBoxEl.textContent = "อิสระ";
+          shiftTagEl.style.display = "none";
+        }
+
+        if (wrongFlash && wrongPressedChar) {
+          wrongFeedbackEl.classList.remove("hidden");
+          wrongFeedbackEl.textContent = `❌ ไม่มีตัวไหนต่อด้วย "${formatCharChip(wrongPressedChar, false)}" (หรือพิมพ์ตัวแรกของมอนตัวอื่นเพื่อสลับเป้าทันที!)`;
+        } else {
+          wrongFeedbackEl.classList.add("hidden");
+          wrongFeedbackEl.textContent = "";
+        }
+      }
+
+      function renderKeyboard() {
+        // แป้นพิมพ์เสมือนถูกนำออกตามคำสั่ง: เล่นด้วยคีย์บอร์ดล้วน 100%
+      }
+
+      // ========================================================
+      // ยิงกระสุนและตรวจการพิมพ์
+      // ========================================================
+      function spawnParticles(x, y, color, count = 18, speedScale = 1) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = (60 + Math.random() * 210) * speedScale;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 40,
+            size: 3 + Math.random() * 5,
+            color,
+            life: 0.45 + Math.random() * 0.4,
+            maxLife: 0.85
+          });
+        }
+      }
+
+      function fireBulletAtEnemy(target, isFinishingShot) {
+        if (!target) return;
+        heroAngle = Math.atan2(target.y - heroY, target.x - heroX);
+        heroRecoil = 9;
+        muzzleFlash = 0.09;
+        sfxLaserShot();
+
+        const muzzleX = heroX + Math.cos(heroAngle) * 32;
+        const muzzleY = heroY + Math.sin(heroAngle) * 32;
+
+        bullets.push({
+          x: muzzleX,
+          y: muzzleY,
+          tx: target.x,
+          ty: target.y,
+          speed: 1450,
+          color: isFinishingShot ? "#f59e0b" : "#38bdf8",
+          big: isFinishingShot
+        });
+
+        if (cloneTimer > 0) {
+          bullets.push({
+            x: heroX - Math.sin(heroAngle) * 26,
+            y: heroY + Math.cos(heroAngle) * 26,
+            tx: target.x,
+            ty: target.y,
+            speed: 1450,
+            color: "#f472b6",
+            big: isFinishingShot
+          });
+        }
+
+        // Knockback enemy away from hero along radial vector
+        const dx = target.x - heroX;
+        const dy = target.y - heroY;
+        const d = Math.max(1, Math.hypot(dx, dy));
+        target.x = Math.max(30, Math.min(cw - 30, target.x + (dx / d) * 10));
+        target.y = Math.max(82, Math.min(ch - 26, target.y + (dy / d) * 10));
+        target.hitFlash = 0.12;
+        spawnParticles(target.x, target.y, "#38bdf8", 6, 0.65);
+      }
+
+      function syncTypedBufferToEnemies() {
+        let closestMatch = null;
+        let minDist = Infinity;
+        for (const e of enemies) {
+          if (typedBuffer && e.item.word.startsWith(typedBuffer)) {
+            e.progress = Array.from(typedBuffer).length;
+            const d = Math.hypot(e.x - heroX, e.y - heroY);
+            if (d < minDist) {
+              minDist = d;
+              closestMatch = e;
+            }
+          } else {
+            e.progress = 0;
+          }
+        }
+        lockedEnemyId = closestMatch ? closestMatch.id : null;
+        return closestMatch;
+      }
+
+      function handleCharacterInput(ch) {
+        if (gameState !== "playing" || enemies.length === 0) return;
+
+        // 1. ลองต่อท้ายจากที่พิมพ์ค้างอยู่ (Free-Type Buffer)
+        const nextBuffer = typedBuffer + ch;
+        let matches = enemies.filter((e) => e.item.word.startsWith(nextBuffer));
+
+        // 2. ถ้าไม่มีตัวไหนตรงกับการต่อคำเดิม แต่ปุ่มที่กดดันตรงกับ "ตัวแรก" ของมอนตัวอื่นในสนาม -> สลับไปเริ่มพิมพ์คำตัวใหม่ให้ทันที ไม่ต้องกดลบหรือคลิก!
+        if (matches.length === 0 && typedBuffer.length > 0) {
+          const freshMatches = enemies.filter((e) => e.item.word.startsWith(ch));
+          if (freshMatches.length > 0) {
+            typedBuffer = ch;
+            matches = freshMatches;
+          }
+        } else if (matches.length > 0) {
+          typedBuffer = nextBuffer;
+        }
+
+        if (matches.length > 0) {
+          if (!typingStartTime) typingStartTime = performance.now();
+          correctCharsTyped++;
+          updateWpmDisplay();
+          streak++;
+          streakCountEl.textContent = String(streak);
+
+          // เช็กว่าพิมพ์ครบทั้งคำของมอนสเตอร์ตัวไหนแล้วบ้าง (ตัวที่อยู่ใกล้สุดแตกก่อน)
+          matches.sort((a, b) => Math.hypot(a.x - heroX, a.y - heroY) - Math.hypot(b.x - heroX, b.y - heroY));
+          const exactKill = matches.find((e) => e.item.word === typedBuffer);
+
+          if (exactKill) {
+            fireBulletAtEnemy(exactKill, true);
+            const deadX = exactKill.x;
+            const deadY = exactKill.y;
+            const clearedItem = exactKill.item;
+            enemies = enemies.filter((e) => e.id !== exactKill.id);
+            typedBuffer = "";
+            syncTypedBufferToEnemies();
+
+            kills++;
+            killCountEl.textContent = String(kills);
+
+            if (clearedItem.special) {
+              sfxExplosion(true);
+              screenShake = 18;
+              triggerUltimateCutscene(clearedItem, deadX, deadY);
+            } else {
+              sfxExplosion(false);
+              screenShake = 6;
+              spawnParticles(deadX, deadY, "#22c55e", 24, 1.1);
+              shockwaves.push({ x: deadX, y: deadY, r: 8, maxR: 75, color: "#38bdf8", alpha: 1 });
+            }
+
+            spawnOneEnemy();
+            refreshHudAndKeyboard();
+          } else {
+            const primaryTarget = syncTypedBufferToEnemies();
+            fireBulletAtEnemy(primaryTarget, false);
+            refreshHudAndKeyboard();
+          }
+        } else {
+          // พิมพ์ไม่ตรงกับคำบนหัวมอนตัวไหนเลยในสนาม
+          streak = 0;
+          streakCountEl.textContent = "0";
+          sfxMiss();
+          const penaltyEnemy = getPreviewEnemy();
+          if (penaltyEnemy) {
+            const dx = heroX - penaltyEnemy.x;
+            const dy = heroY - penaltyEnemy.y;
+            const d = Math.max(1, Math.hypot(dx, dy));
+            penaltyEnemy.x += (dx / d) * 10;
+            penaltyEnemy.y += (dy / d) * 10;
+          }
+          refreshHudAndKeyboard(true, ch);
+        }
+      }
+
+      // ========================================================
+      // ท่าไม้ตาย / คัทซีนแอนิเมชันจัดเต็มบน Canvas ของคำพิเศษทั้ง 18 คำ!
+      // ========================================================
+      // Helper สำหรับท่าอัลติเมทให้ทำดาเมจ / กวาดล้างมอนสเตอร์ตัวอื่นในสนามได้จริง!
+      function killCollateralEnemy(target, particleCol = "#fbbf24") {
+        const idx = enemies.findIndex((e) => e.id === target.id);
+        if (idx === -1) return;
+        const ex = enemies[idx].x;
+        const ey = enemies[idx].y;
+        enemies.splice(idx, 1);
+        kills++;
+        killCountEl.textContent = String(kills);
+        spawnParticles(ex, ey, particleCol, 28, 1.45);
+        shockwaves.push({ x: ex, y: ey, r: 8, maxR: 110, color: particleCol, alpha: 1 });
+        sfxExplosion(false);
+        syncTypedBufferToEnemies();
+        refreshHudAndKeyboard();
+      }
+
+      function wipeOutEnemies(predicateFn, particleCol = "#fbbf24") {
+        const victims = enemies.filter(predicateFn);
+        victims.forEach((v) => killCollateralEnemy(v, particleCol));
+        if (enemies.length === 0 && gameState === "playing") {
+          setTimeout(() => {
+            spawnOneEnemy();
+            spawnOneEnemy();
+            refreshHudAndKeyboard();
+          }, 420);
+        }
+        return victims.length;
+      }
+
+      function chipCharsAllEnemies(charCount, pushBackPx = 45, particleCol = "#38bdf8") {
+        const snapshot = enemies.slice();
+        snapshot.forEach((e) => {
+          e.y = Math.max(44, e.y - pushBackPx);
+          e.hitFlash = 0.25;
+          // ตัดคำบนหัวให้สั้นลง หรือถ้าเหลือไม่ถึงก็ระเบิดตายทันที!
+          if (e.chars.length - e.progress <= charCount) {
+            killCollateralEnemy(e, particleCol);
+          } else {
+            e.chars.splice(e.progress, charCount);
+            e.item = Object.assign({}, e.item, { word: e.chars.join("") });
+            spawnParticles(e.x, e.y, particleCol, 14, 1.0);
+          }
+        });
+        syncTypedBufferToEnemies();
+        refreshHudAndKeyboard();
+        if (enemies.length === 0 && gameState === "playing") {
+          setTimeout(spawnOneEnemy, 350);
+        }
+      }
+
+      function showEventBanner(text) {
+        if (bannerTimer) clearTimeout(bannerTimer);
+        eventBannerEl.textContent = text;
+        eventBannerEl.classList.add("show");
+        bannerTimer = setTimeout(() => {
+          eventBannerEl.classList.remove("show");
+        }, 2200);
+      }
+
+      function triggerUltimateCutscene(item, ex, ey) {
+        const HERO_X = heroX;
+        screenShake = 28;
+        shockwaves.push({ x: ex, y: ey, r: 10, maxR: 260, color: "#fde047", alpha: 1 });
+        shockwaves.push({ x: ex, y: ey, r: 24, maxR: 360, color: "#38bdf8", alpha: 0.9 });
+        spawnParticles(ex, ey, "#fbbf24", 50, 1.8);
+
+        switch (item.eventId) {
+          case "desert_pig":
+            // 1. หมูทะเลทราย: กวาดล้างมอนสเตอร์ครึ่งล่างที่ใกล้ฐานแตกเรียบ + พายุทรายพัดที่เหลือถอยกลับไปขอบบนสุด!
+            showEventBanner("🏜️🐖 พายุหมูทะเลทราย! ชนแหลกโซนประชิด + พัดปลิวกลับจุดเกิด!");
+            skyTint = { color: "rgba(217, 119, 6, 0.45)", timer: 2.0 };
+            wipeOutEnemies((e) => e.y >= ch * 0.48, "#f59e0b");
+            enemies.forEach((e) => { e.y = 48; });
+            for (let k = 0; k < 3; k++) {
+              setTimeout(() => {
+                customActors.push({ type: "boar_charge", x: -40, y: ch * 0.62 - k * 36, vx: 900 + k * 90, life: 1.5 });
+              }, k * 100);
+            }
+            break;
+
+          case "shush_tan":
+            // 2. แทนอย่าเสียงดัง: หยุดเวลามอนสเตอร์ทุกตัวนิ่งสนิท (TIME STOP) นาน 6 วินาที + ตัดคำสั้นลงตัวละ 2 ตัวอักษร!
+            showEventBanner("🤫🔇 แทนอย่าเสียงดัง! หยุดเวลามอนทุกตัว 6 วินาที + ตัดคำสั้นลง!");
+            skyTint = { color: "rgba(15, 23, 42, 0.82)", timer: 2.0 };
+            freezeTimer = 6.0;
+            chipCharsAllEnemies(2, 20, "#c084fc");
+            [0, 120, 240].forEach((delay, idx) => {
+              setTimeout(() => {
+                shockwaves.push({ x: cw * 0.5, y: ch * 0.5, r: 12, maxR: 440, color: idx % 2 ? "#38bdf8" : "#c084fc", alpha: 1 });
+              }, delay);
+            });
+            customActors.push({ type: "floating_icon", icon: "🤫 TIME FREEZE 6s!", x: cw * 0.5, y: ch * 0.45, life: 1.8 });
+            break;
+
+          case "dark_smoke":
+            // 3. ไอดำ: เปิดหลุมดำกลางสนามรบ ดูดกลืนมอนสเตอร์ทุกตัวเข้าจุดศูนย์กลางแล้วบดขยี้ตายยกจอ!
+            showEventBanner("🌑⚡ หลุมดำไอดำ! ดูดกลืนมอนสเตอร์ทุกตัวเข้าศูนย์กลางระเบิดเรียบ!");
+            skyTint = { color: "rgba(2, 6, 23, 0.92)", timer: 2.2 };
+            customActors.push({ type: "black_hole", x: cw * 0.5, y: ch * 0.42, life: 2.0 });
+            enemies.forEach((e) => {
+              laserBeams.push({ x1: e.x, y1: e.y, x2: cw * 0.5, y2: ch * 0.42, color: "#a855f7", width: 16, life: 0.6 });
+            });
+            wipeOutEnemies(() => true, "#a855f7");
+            break;
+
+          case "backstab": {
+            // 4. แทงข้างหลัง: นินจาวาร์ปเชือดสังหารมอนสเตอร์ที่คำยาว/ถึกที่สุดในสนาม 2 ตัวรวดทันที!
+            showEventBanner("🥷🗡️ แทงข้างหลัง! วาร์ปสังหารมอนตัวที่คำยาวที่สุดในสนามทันที!");
+            skyTint = { color: "rgba(127, 29, 29, 0.45)", timer: 1.6 };
+            const tankiest = enemies.slice().sort((a, b) => (b.chars.length - b.progress) - (a.chars.length - a.progress)).slice(0, 2);
+            tankiest.forEach((v) => {
+              customActors.push({ type: "ninja_slash", x: v.x, y: v.y, life: 1.4 });
+              laserBeams.push({ x1: v.x - 90, y1: v.y - 90, x2: v.x + 90, y2: v.y + 90, color: "#ef4444", width: 22, life: 0.7 });
+              killCollateralEnemy(v, "#ef4444");
+            });
+            break;
+          }
+
+          case "fern_smirk":
+            // 5. เฟรินหยัน: ยิ้มหยันทำลายขวัญ! หั่นคำบนหัวมอนสเตอร์ทุกตัวเหลือแค่ "ตัวอักษรสุดท้ายตัวเดียว" ยิงนัดเดียวแตก!
+            showEventBanner("😏✨ เฟรินหยัน! ข่มขวัญมอนทุกตัวเหลือพิมพ์แค่ตัวเดียวแตก!");
+            skyTint = { color: "rgba(234, 179, 8, 0.35)", timer: 1.8 };
+            enemies.forEach((e) => {
+              const lastCh = e.chars[e.chars.length - 1];
+              e.chars = [lastCh];
+              e.progress = 0;
+              e.item = Object.assign({}, e.item, { word: lastCh });
+              laserBeams.push({ x1: 0, y1: e.y, x2: cw, y2: e.y, color: "#fde047", width: 18, life: 0.75 });
+              spawnParticles(e.x, e.y, "#fde047", 18, 1.2);
+            });
+            typedBuffer = "";
+            syncTypedBufferToEnemies();
+            refreshHudAndKeyboard();
+            customActors.push({ type: "floating_icon", icon: "😏 1-HIT LEFT!", x: cw * 0.5, y: ch * 0.44, life: 1.8 });
+            break;
+
+          case "elephant_cane":
+            // 6. ช้างกินอ้อย: ช้างศึกกระทืบแผ่นดินสะเทือน! สังหารตัวใกล้สุดทันที + ซัดตัวที่เหลือกระเด็นกลับขอบบนสุดพร้อมสโลว์!
+            showEventBanner("🐘🎋 ช้างศึกกระทืบ! เหยียบตัวหน้าเละ + ซัดที่เหลือกระเด็นติดสโลว์!");
+            screenShake = 42;
+            slowTimer = 6.0;
+            if (enemies.length > 0) {
+              const closest = enemies.slice().sort((a, b) => b.y - a.y)[0];
+              killCollateralEnemy(closest, "#22c55e");
+            }
+            enemies.forEach((e) => { e.y = 44; });
+            customActors.push({ type: "giant_stampede", emoji: "🐘", x: 40, y: ch * 0.55, vx: 720, life: 1.5 });
+            shockwaves.push({ x: heroX, y: heroY, r: 15, maxR: 460, color: "#22c55e", alpha: 1 });
+            break;
+
+          case "kitkat":
+            // 7. อยากกินคิทแคท: ลำแสงกากบาทช็อกโกแลตผ่าครึ่งสนาม กวาดล้างซีกซ้ายหรือขวาที่มีมอนสเตอร์เยอะกว่าหายเรียบ!
+            showEventBanner("🍫💥 หักคิทแคทผ่าครึ่งสนาม! ระเบิดฝั่งที่มอนชุมหายทั้งแถบ!");
+            skyTint = { color: "rgba(185, 28, 28, 0.42)", timer: 1.7 };
+            customActors.push({ type: "kitkat_snap", x: cw * 0.5, y: ch * 0.46, life: 1.6 });
+            laserBeams.push({ x1: cw * 0.5, y1: 0, x2: cw * 0.5, y2: ch, color: "#f87171", width: 48, life: 0.8 });
+            const leftCount = enemies.filter((e) => e.x <= cw * 0.5).length;
+            const rightCount = enemies.length - leftCount;
+            wipeOutEnemies((e) => (leftCount >= rightCount ? e.x <= cw * 0.52 : e.x >= cw * 0.48), "#f87171");
+            break;
+
+          case "two_vs_two": {
+            // 8. สองต่อสอง: ระเบิดคู่สังหาร 2 ตัวทันที + เรียกร่างแยกช่วยยิงเบิ้ลแรง 2 เท่า (พิมพ์ 1 ตัวติด 2 ตัวอักษร!)
+            showEventBanner("⚔️🔥 สองต่อสอง! เก็บคู่ 2 ศพ + ร่างแยกช่วยพิมพ์เบิ้ล x2 นาน 9 วิ!");
+            cloneTimer = 9.0;
+            const pair = enemies.slice(0, 2);
+            pair.forEach((v) => {
+              laserBeams.push({ x1: heroX, y1: heroY, x2: v.x, y2: v.y, color: "#38bdf8", width: 26, life: 0.8 });
+              killCollateralEnemy(v, "#38bdf8");
+            });
+            break;
+          }
+
+          case "deer_leap":
+            // 9. กวาง: กวางเทพชิ่งสายฟ้าลูกโซ่ (Chain Lightning) ผ่าชิ่งทะลุมอนสเตอร์ทุกตัวในสนามตายเรียบ!
+            showEventBanner("🦌⚡ กวางเทพสายฟ้าลูกโซ่! ชิ่งผ่าทะลุมอนสเตอร์ทุกตัวในสนาม!");
+            customActors.push({ type: "deer_arc", startX: 40, endX: cw - 40, life: 1.35, elapsed: 0 });
+            let prevX = heroX, prevY = heroY;
+            enemies.forEach((e) => {
+              laserBeams.push({ x1: prevX, y1: prevY, x2: e.x, y2: e.y, color: "#fde047", width: 22, life: 0.85 });
+              prevX = e.x;
+              prevY = e.y;
+            });
+            wipeOutEnemies(() => true, "#fde047");
+            break;
+
+          case "bak_kampued":
+            // 10. บักกำปึด: หมัดอุกกาบาตยักษ์ทุบธรณีล้างบาง 100% ทุกตัวในสนามแหลกเป็นจุณ!
+            showEventBanner("💪☄️ หมัดยักษ์บักกำปึดทุบธรณี! ล้างบางมอนสเตอร์ทั้งสนาม 100%!");
+            screenShake = 50;
+            skyTint = { color: "rgba(234, 88, 12, 0.48)", timer: 1.9 };
+            laserBeams.push({ x1: cw * 0.5, y1: 0, x2: cw * 0.5, y2: ch, color: "#f97316", width: 90, life: 0.8 });
+            customActors.push({ type: "meteor_fist", x: cw * 0.5, targetY: ch * 0.55, y: -70, life: 1.5 });
+            wipeOutEnemies(() => true, "#f97316");
+            break;
+
+          case "bak_im":
+            // 11. บักอิ๋ม: เลเซอร์ดิสโก้ 7 สี สุ่มเผามอนสเตอร์แตกกระจาย + หั่นคำตัวที่รอดสั้นลงครึ่งหนึ่ง!
+            showEventBanner("🕺🌈 เลเซอร์ดิสโก้บักอิ๋ม! ยิงกวาดเวที + หั่นคำมอนที่เหลือครึ่งหลอด!");
+            ["#ef4444", "#f59e0b", "#22c55e", "#38bdf8", "#a855f7", "#ec4899", "#fde047"].forEach((col, i) => {
+              laserBeams.push({
+                x1: cw * (0.08 + i * 0.14), y1: 0,
+                x2: cw * (0.92 - i * 0.14), y2: ch,
+                color: col, width: 24, life: 0.95
+              });
+            });
+            if (enemies.length > 0) killCollateralEnemy(enemies[0], "#ec4899");
+            chipCharsAllEnemies(3, 55, "#a855f7");
+            customActors.push({ type: "floating_icon", icon: "🕺🪩 DISCO WIPE!", x: cw * 0.5, y: ch * 0.45, life: 1.7 });
+            break;
+
+          case "ban_ummao": {
+            // 12. บ้านอุ่มเหม้า: ยิงฝูงบั้งไฟล็อกเป้า (Homing Rockets) พุ่งเข้าสังหารมอนทุกตัวที่อยู่ในสนาม!
+            showEventBanner("🏡🚀 บั้งไฟบ้านอุ่มเหม้าล็อกเป้า! ยิงมิสไซล์ตามเก็บมอนทุกตัว!");
+            const targets = enemies.slice();
+            targets.forEach((t, i) => {
+              customActors.push({
+                type: "rocket_barrage",
+                x: heroX, y: heroY,
+                tx: t.x, ty: t.y,
+                life: 0.65, elapsed: 0
+              });
+              setTimeout(() => killCollateralEnemy(t, "#f59e0b"), 280 + i * 90);
+            });
+            break;
+          }
+
+          case "ban_fangdaeng":
+            // 13. บ้านฝั่งแดง: กำแพงเสาเพลิงโลกันตร์ 7 ต้น เผาผลาญมอนสเตอร์ทุกตัวในสนามเป็นเถ้าถ่านทันที!
+            showEventBanner("🏮🔥 เพลิงโลกันตร์บ้านฝั่งแดง! เสาไฟ 7 ต้นเผามอนเรียบทั้งจอ!");
+            skyTint = { color: "rgba(220, 38, 38, 0.52)", timer: 1.9 };
+            screenShake = 36;
+            for (let i = 0; i < 7; i++) {
+              const px = 70 + i * ((cw - 140) / 6);
+              laserBeams.push({ x1: px, y1: ch, x2: px, y2: 0, color: "#ef4444", width: 44, life: 0.9 });
+              laserBeams.push({ x1: px, y1: ch, x2: px, y2: 0, color: "#fde047", width: 16, life: 0.9 });
+            }
+            wipeOutEnemies(() => true, "#ef4444");
+            break;
+
+          case "soi_slum":
+            // 14. ซอยสลัม: แก๊งมอเตอร์ไซค์แว้น 3 คันซิ่งกวาดชนมอนสเตอร์ที่ลงมาเกินครึ่งบนของจอตายเรียบ!
+            showEventBanner("🛵💨 แก๊งแว้นซอยสลัม! ซิ่งชนมอนสเตอร์กลางสนามกระเด็นแตกกระจาย!");
+            for (let m = 0; m < 3; m++) {
+              setTimeout(() => {
+                customActors.push({ type: "giant_stampede", emoji: "🛵", x: -30, y: ch * 0.35 + m * 65, vx: 940 + m * 80, life: 1.35 });
+              }, m * 90);
+            }
+            wipeOutEnemies((e) => e.y >= ch * 0.28, "#f97316");
+            break;
+
+          case "robot_mode":
+            // 15. โรบอท: ยิงปืนใหญ่พลาสม่าผ่ากลาง + เปิดป้อมปืน AI อัตโนมัติช่วยยิงฆ่ามอนสเตอร์เองรัวๆ นาน 7 วินาที!
+            showEventBanner("🤖⚡ โหมดโรบอท AI! เปิดป้อมปืนเลเซอร์ยิงมอนอัตโนมัติ 7 วินาที!");
+            skyTint = { color: "rgba(14, 165, 233, 0.45)", timer: 1.9 };
+            screenShake = 34;
+            robotTurretTimer = 7.0;
+            robotTurretCd = 0.1;
+            laserBeams.push({ x1: heroX, y1: heroY, x2: heroX, y2: 0, color: "#38bdf8", width: 64, life: 0.9 });
+            wipeOutEnemies((e) => Math.abs(e.x - heroX) < 130, "#38bdf8");
+            break;
+
+          case "cheat_day":
+            // 16. ชีทเดย์: ฝนอุกกาบาตพิซซ่าเบอร์เกอร์ถล่มทับมอนสเตอร์แบนแต๊ดแต๋ยกฝูง!
+            showEventBanner("🍕🍔 อุกกาบาตแคลอรีชีทเดย์! ถล่มทับมอนสเตอร์แบนยกสนาม!");
+            ["🍕", "🍔", "🍟", "🧋", "🍗", "🍩", "🍕", "🍔", "🌭", "🍰", "🍗", "🍕"].forEach((food, idx) => {
+              customActors.push({
+                type: "spinning_prop", emoji: food,
+                x: 60 + idx * ((cw - 120) / 11), y: -25 - (idx % 4) * 35,
+                vx: 0, vy: 480 + Math.random() * 140,
+                rot: 0, vrot: 8, life: 1.45
+              });
+            });
+            setTimeout(() => wipeOutEnemies(() => true, "#f59e0b"), 240);
+            break;
+
+          case "kru_save":
+            // 17. ครูเซฟ: กด Ctrl+S ฮีลเลือด +2 หัวใจ + กางบาเรียอมตะกันดาเมจ 2 ครั้ง + ลบมอนตัวอันตรายสุดทันที!
+            showEventBanner("👨‍🏫💾 ครูเซฟ Ctrl+S! ฟื้นฟู +2 ❤️ + กางเกราะกันชน + ลบตัวประชิด!");
+            hp = Math.min(maxHp, hp + 2);
+            shieldHits = 2;
+            updateHpUI();
+            if (enemies.length > 0) {
+              const nearest = enemies.slice().sort((a, b) => b.y - a.y)[0];
+              killCollateralEnemy(nearest, "#4ade80");
+            }
+            skyTint = { color: "rgba(16, 185, 129, 0.38)", timer: 1.8 };
+            shockwaves.push({ x: heroX, y: heroY, r: 10, maxR: 320, color: "#22c55e", alpha: 1 });
+            customActors.push({ type: "floating_icon", icon: "💾 +2 ❤️ & SHIELD!", x: heroX, y: heroY - 55, life: 1.8 });
+            break;
+
+          case "best_friend":
+            // 18. เพื่อนเอ๋ยเพื่อนรัก: ลำแสงคู่พิฆาต V-Beam กวาดล้างทั้งจอ + เรียกเพื่อนรักมายืนช่วยยิงคู่ 10 วินาที!
+            showEventBanner("🫂💖 เพื่อนเอ๋ยเพื่อนรัก! ลำแสงคู่กวาดล้างทั้งสนาม + เพื่อนช่วยยิง 10 วิ!");
+            cloneTimer = 10.0;
+            skyTint = { color: "rgba(236, 72, 153, 0.4)", timer: 1.9 };
+            laserBeams.push({ x1: heroX, y1: heroY, x2: 0, y2: 0, color: "#f472b6", width: 52, life: 0.95 });
+            laserBeams.push({ x1: heroX, y1: heroY, x2: cw, y2: 0, color: "#fde047", width: 52, life: 0.95 });
+            laserBeams.push({ x1: heroX, y1: heroY, x2: cw * 0.5, y2: 0, color: "#ffffff", width: 42, life: 0.95 });
+            wipeOutEnemies(() => true, "#f472b6");
+            break;
+        }
+      }
+
+      // ========================================================
+      // GAME LOOP & CANVAS RENDERER (60 FPS)
+      // ========================================================
+      let lastTime = performance.now();
+
+      function drawRoundedRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function drawHero(x, y, isClone = false) {
+        const nowSec = performance.now() / 1000;
+        const focus = getPreviewEnemy();
+        if (!isClone && focus) {
+          heroAngle = Math.atan2(focus.y - heroY, focus.x - heroX);
+        }
+        const rx = Math.cos(heroAngle) * (isClone ? 0 : heroRecoil * 1.1);
+        const ry = Math.sin(heroAngle) * (isClone ? 0 : heroRecoil * 1.1);
+        const accent = isClone ? "#f472b6" : "#38bdf8";
+
+        ctx.save();
+        ctx.translate(x - rx, y - ry);
+        if (isClone) ctx.globalAlpha = 0.86;
+
+        // Tactical Radar Ring on Top-Down Floor
+        ctx.strokeStyle = isClone ? "rgba(244, 114, 182, 0.35)" : "rgba(56, 189, 248, 0.35)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 30 + Math.sin(nowSec * 5) * 2, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Rotate Operator towards Target!
+        ctx.rotate(heroAngle);
+
+        // Flowing Energy Cape behind shoulders
+        ctx.fillStyle = isClone ? "rgba(219, 39, 119, 0.8)" : "rgba(2, 132, 199, 0.8)";
+        ctx.beginPath();
+        ctx.moveTo(-10, -13);
+        ctx.lineTo(-28 - Math.sin(nowSec * 12) * 4, -8);
+        ctx.lineTo(-28 + Math.cos(nowSec * 12) * 4, 8);
+        ctx.lineTo(-10, 13);
+        ctx.closePath();
+        ctx.fill();
+
+        // Top-Down Mecha Shoulder Pauldrons
+        ctx.fillStyle = heroHurtFlash > 0 ? "#ef4444" : (isClone ? "#831843" : "#1e293b");
+        drawRoundedRect(-13, -20, 22, 40, 9);
+        ctx.fill();
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Dual-Rail Plasma Rifle pointing forward (+X)
+        ctx.fillStyle = "#0f172a";
+        drawRoundedRect(4, -5.5, 30, 11, 3.5);
+        ctx.fill();
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = accent;
+        ctx.fillRect(10, -3, 20, 2.2);
+        ctx.fillRect(10, 0.8, 20, 2.2);
+
+        // Top-Down Cyber Helmet + Glowing Visor Arc
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(-1, 0, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.shadowColor = accent;
+        ctx.shadowBlur = 10;
+        ctx.strokeStyle = isClone ? "#fbcfe8" : "#bae6fd";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(1, 0, 9, -0.75, 0.75);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Muzzle Starburst Flash
+        if (muzzleFlash > 0) {
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath();
+          ctx.moveTo(35, -10);
+          ctx.lineTo(54, 0);
+          ctx.lineTo(35, 10);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function drawEnemy(e, timeSec) {
+        const isLocked = lockedEnemyId === e.id;
+        const wob = Math.sin(timeSec * 8 + e.bobPhase) * 2.5;
+        const angToHero = Math.atan2(heroY - e.y, heroX - e.x);
+
+        ctx.save();
+        ctx.translate(e.x, e.y);
+
+        // Top-down soft shadow
+        ctx.fillStyle = "rgba(0,0,0,0.42)";
+        ctx.beginPath();
+        ctx.ellipse(0, 6, e.radius * 0.95, e.radius * 0.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Target Lock Ring when locked or boss
+        if (isLocked || e.isBoss) {
+          ctx.save();
+          ctx.rotate(timeSec * (isLocked ? 3.5 : -2));
+          ctx.strokeStyle = isLocked ? "#38bdf8" : "rgba(245, 158, 11, 0.7)";
+          ctx.lineWidth = isLocked ? 2.5 : 2;
+          ctx.setLineDash([7, 5]);
+          ctx.beginPath();
+          ctx.arc(0, 0, e.radius + 9, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Draw one of the 7 requested Monster Types from Top-Down perspective!
+        ctx.save();
+        ctx.translate(0, wob);
+        const flash = e.hitFlash > 0;
+
+        switch (e.monsterType) {
+          case "pig": // 1. หมู (Top-down Wild Boar / Pig)
+            ctx.rotate(angToHero);
+            ctx.fillStyle = flash ? "#ffffff" : "#f472b6";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 21, 16, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#be185d";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            // Ears
+            ctx.fillStyle = "#ec4899";
+            ctx.beginPath();
+            ctx.ellipse(4, -14, 6, 4, -0.4, 0, Math.PI * 2);
+            ctx.ellipse(4, 14, 6, 4, 0.4, 0, Math.PI * 2);
+            ctx.fill();
+            // Snout + Nostrils
+            ctx.fillStyle = "#fbcfe8";
+            ctx.beginPath();
+            ctx.ellipse(18, 0, 6, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#831843";
+            ctx.fillRect(18, -4, 3, 2.5);
+            ctx.fillRect(18, 1.5, 3, 2.5);
+            // Angry eyes
+            ctx.fillStyle = "#0f172a";
+            ctx.arc(9, -6, 2.3, 0, Math.PI * 2);
+            ctx.arc(9, 6, 2.3, 0, Math.PI * 2);
+            ctx.fill();
+            break;
+
+          case "deer": // 2. กวาง (Top-down Stag with Antlers)
+            ctx.rotate(angToHero);
+            // Antlers branching forward
+            ctx.strokeStyle = "#fde68a";
+            ctx.lineWidth = 3;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(10, -7); ctx.lineTo(25, -16); ctx.moveTo(19, -12); ctx.lineTo(24, -6);
+            ctx.moveTo(10, 7); ctx.lineTo(25, 16); ctx.moveTo(19, 12); ctx.lineTo(24, 6);
+            ctx.stroke();
+            // Body & Head
+            ctx.fillStyle = flash ? "#ffffff" : "#b45309";
+            ctx.beginPath();
+            ctx.ellipse(-4, 0, 18, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = flash ? "#ffffff" : "#d97706";
+            ctx.beginPath();
+            ctx.ellipse(11, 0, 10, 7.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#0f172a";
+            ctx.fillRect(18, -2, 4, 4);
+            break;
+
+          case "cat": // 3. แมว (Top-down Agile Cat with Pointy Ears & Waving Tail)
+            ctx.rotate(angToHero);
+            // Swishing Tail
+            ctx.strokeStyle = "#fb923c";
+            ctx.lineWidth = 4.5;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(-14, 0);
+            ctx.quadraticCurveTo(-24, Math.sin(timeSec * 12) * 12, -30, Math.cos(timeSec * 12) * 8);
+            ctx.stroke();
+            // Body & Head
+            ctx.fillStyle = flash ? "#ffffff" : "#f97316";
+            ctx.beginPath();
+            ctx.ellipse(-3, 0, 15, 11, 0, 0, Math.PI * 2);
+            ctx.arc(10, 0, 11, 0, Math.PI * 2);
+            ctx.fill();
+            // Pointed Cat Ears
+            ctx.fillStyle = "#ea580c";
+            ctx.beginPath();
+            ctx.moveTo(6, -9); ctx.lineTo(14, -16); ctx.lineTo(15, -6);
+            ctx.moveTo(6, 9); ctx.lineTo(14, 16); ctx.lineTo(15, 6);
+            ctx.fill();
+            // Glowing Slit Eyes
+            ctx.fillStyle = "#fde047";
+            ctx.fillRect(12, -6, 4, 3);
+            ctx.fillRect(12, 3, 4, 3);
+            break;
+
+          case "cane": // 4. อ้อย (Spinning Haunted Sugarcane Stalks)
+            ctx.rotate(timeSec * 3.5);
+            for (const offset of [-5, 5]) {
+              ctx.fillStyle = flash ? "#ffffff" : "#4ade80";
+              drawRoundedRect(-20, offset - 4, 40, 8, 3);
+              ctx.fill();
+              ctx.strokeStyle = "#15803d";
+              ctx.lineWidth = 2;
+              ctx.stroke();
+              // Sugarcane nodes
+              ctx.strokeStyle = "#dcfce7";
+              ctx.beginPath();
+              ctx.moveTo(-8, offset - 4); ctx.lineTo(-8, offset + 4);
+              ctx.moveTo(8, offset - 4); ctx.lineTo(8, offset + 4);
+              ctx.stroke();
+            }
+            break;
+
+          case "shadow": // 5. เงามืด (Dark Shadow Wraith with Glowing Crimson Eyes)
+            for (let k = 0; k < 7; k++) {
+              const a = (k / 7) * Math.PI * 2 + timeSec * 3;
+              ctx.fillStyle = flash ? "#ffffff" : "rgba(15, 23, 42, 0.92)";
+              ctx.beginPath();
+              ctx.arc(Math.cos(a) * 9, Math.sin(a) * 9, 13, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.strokeStyle = "#a855f7";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, 18, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.save();
+            ctx.rotate(angToHero);
+            ctx.fillStyle = "#ef4444";
+            ctx.shadowColor = "#ef4444";
+            ctx.shadowBlur = 10;
+            ctx.fillRect(6, -7, 6, 3.5);
+            ctx.fillRect(6, 3.5, 6, 3.5);
+            ctx.restore();
+            break;
+
+          case "apple": // 6. แอปเปิ้ล (Mutant Crimson Apple Monster)
+            ctx.fillStyle = flash ? "#ffffff" : "#dc2626";
+            ctx.beginPath();
+            ctx.arc(0, 1, 18, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#fca5a5";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            // Stem & Green Leaf on top
+            ctx.fillStyle = "#22c55e";
+            ctx.beginPath();
+            ctx.ellipse(5, -15, 8, 4, -0.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#78350f";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, -13); ctx.lineTo(-2, -20);
+            ctx.stroke();
+            // Angry eyes
+            ctx.fillStyle = "#fde047";
+            ctx.fillRect(-7, -3, 5, 4);
+            ctx.fillRect(3, -3, 5, 4);
+            break;
+
+          case "num2": // 7. เลข2 (Glowing Neon Number "2" Construct)
+          default:
+            ctx.fillStyle = flash ? "#ffffff" : "#1e1b4b";
+            ctx.beginPath();
+            ctx.arc(0, 0, 19, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.shadowColor = "#38bdf8";
+            ctx.shadowBlur = 12;
+            ctx.fillStyle = "#fde047";
+            ctx.font = "900 26px Kanit, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("2", 0, 1);
+            ctx.shadowBlur = 0;
+            break;
+        }
+        ctx.restore();
+
+        // Floating Word Nameplate directly above each Monster so player can compare Short vs Long words and choose!
+        const typedStr = e.chars.slice(0, e.progress).join("");
+        const remStr = e.chars.slice(e.progress).join("");
+        ctx.font = (isLocked ? "800 15px " : "700 13.5px ") + "Kanit, sans-serif";
+        const fullW = Math.max(44, ctx.measureText(e.item.word).width + 18);
+        const labelY = -e.radius - 20;
+
+        ctx.fillStyle = isLocked
+          ? "rgba(2, 132, 199, 0.95)"
+          : (e.isBoss ? "rgba(120, 53, 15, 0.92)" : "rgba(15, 23, 42, 0.88)");
+        drawRoundedRect(-fullW / 2, labelY - 13, fullW, 24, 7);
+        ctx.fill();
+        ctx.strokeStyle = isLocked ? "#bae6fd" : (e.isBoss ? "#fbbf24" : "rgba(148, 163, 184, 0.45)");
+        ctx.lineWidth = isLocked ? 2 : 1.2;
+        ctx.stroke();
+
+        // Render green typed prefix + white/gold remaining text
+        const totalTextW = ctx.measureText(typedStr + remStr).width;
+        let startX = -totalTextW / 2;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        if (typedStr) {
+          ctx.fillStyle = "#4ade80";
+          ctx.fillText(typedStr, startX, labelY - 1);
+          startX += ctx.measureText(typedStr).width;
+        }
+        ctx.fillStyle = e.isBoss ? "#fef08a" : "#f8fafc";
+        ctx.fillText(remStr, startX, labelY - 1);
+
+        ctx.restore();
+      }
+
+      function updateAndRender(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        const timeSec = now / 1000;
+
+        ctx.save();
+
+        if (screenShake > 0) {
+          const sx = (Math.random() - 0.5) * screenShake;
+          const sy = (Math.random() - 0.5) * screenShake;
+          ctx.translate(sx, sy);
+          screenShake = Math.max(0, screenShake - 60 * dt);
+        }
+
+        const grad = ctx.createRadialGradient(heroX, heroY, 30, heroX, heroY, Math.max(cw, ch) * 0.75);
+        grad.addColorStop(0, "#13203b");
+        grad.addColorStop(0.6, "#0c1426");
+        grad.addColorStop(1, "#060913");
+        ctx.fillStyle = grad;
+        ctx.fillRect(-20, -20, cw + 40, ch + 40);
+
+        // Top-Down Tactical Grid & Radar Rings
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.07)";
+        ctx.lineWidth = 1;
+        const gridStep = 52;
+        for (let gx = 0; gx < cw; gx += gridStep) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, ch);
+          ctx.stroke();
+        }
+        for (let gy = 0; gy < ch; gy += gridStep) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(cw, gy);
+          ctx.stroke();
+        }
+
+        // Concentric Top-Down Defense Rings around Hero
+        [52, 130, 220].forEach((rad, idx) => {
+          ctx.strokeStyle = idx === 0 ? "rgba(239, 68, 68, 0.35)" : "rgba(56, 189, 248, 0.1)";
+          ctx.setLineDash(idx === 0 ? [6, 6] : []);
+          ctx.beginPath();
+          ctx.arc(heroX, heroY, rad, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        if (skyTint) {
+          ctx.fillStyle = skyTint.color;
+          ctx.fillRect(0, 0, cw, ch);
+          skyTint.timer -= dt;
+          if (skyTint.timer <= 0) skyTint = null;
+        }
+
+        if (heroRecoil > 0) heroRecoil = Math.max(0, heroRecoil - 45 * dt);
+        if (muzzleFlash > 0) muzzleFlash = Math.max(0, muzzleFlash - dt);
+        if (heroHurtFlash > 0) heroHurtFlash = Math.max(0, heroHurtFlash - dt);
+        if (cloneTimer > 0) cloneTimer = Math.max(0, cloneTimer - dt);
+        if (freezeTimer > 0) freezeTimer = Math.max(0, freezeTimer - dt);
+        if (slowTimer > 0) slowTimer = Math.max(0, slowTimer - dt);
+
+        // ป้อมปืน AI โหมดโรบอท: ยิงเลเซอร์ตัดตัวอักษรมอนสเตอร์ในสนามอัตโนมัติรัวๆ!
+        if (robotTurretTimer > 0 && gameState === "playing") {
+          robotTurretTimer = Math.max(0, robotTurretTimer - dt);
+          robotTurretCd -= dt;
+          if (robotTurretCd <= 0 && enemies.length > 0) {
+            robotTurretCd = 0.28;
+            const autoTarget = enemies.slice().sort((a, b) => b.y - a.y)[0];
+            laserBeams.push({ x1: heroX, y1: heroY - 20, x2: autoTarget.x, y2: autoTarget.y, color: "#38bdf8", width: 8, life: 0.16 });
+            sfxLaserShot();
+            if (autoTarget.chars.length - autoTarget.progress <= 1) {
+              killCollateralEnemy(autoTarget, "#38bdf8");
+              spawnOneEnemy();
+            } else {
+              autoTarget.chars.pop();
+              autoTarget.item = Object.assign({}, autoTarget.item, { word: autoTarget.chars.join("") });
+              autoTarget.hitFlash = 0.12;
+              spawnParticles(autoTarget.x, autoTarget.y, "#38bdf8", 5, 0.6);
+            }
+          }
+        }
+
+        if (cloneTimer > 0) {
+          drawHero(heroX - Math.sin(heroAngle) * 34, heroY + Math.cos(heroAngle) * 34, true);
+        }
+        drawHero(heroX, heroY, false);
+
+        // วาดวงบาเรียสีเขียวถ้ามีเกราะจาก "ครูเซฟ"
+        if (shieldHits > 0) {
+          ctx.save();
+          ctx.strokeStyle = "#4ade80";
+          ctx.lineWidth = 3.5;
+          ctx.shadowColor = "#22c55e";
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(heroX, heroY, 44 + Math.sin(timeSec * 8) * 2, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (gameState === "playing") {
+          spawnCooldown -= dt;
+          if (spawnCooldown <= 0) {
+            spawnOneEnemy();
+            spawnCooldown = 1.65 / speedMultiplier;
+          }
+
+          let maxDanger = 0;
+          let uiNeedsRefresh = false;
+
+          for (let i = enemies.length - 1; i >= 0; i--) {
+            const e = enemies[i];
+            const dx = heroX - e.x;
+            const dy = heroY - e.y;
+            const dist = Math.max(1, Math.hypot(dx, dy));
+
+            const moveScale = freezeTimer > 0 ? 0 : (slowTimer > 0 ? 0.35 : 1);
+            e.x += (dx / dist) * e.speed * moveScale * dt;
+            e.y += (dy / dist) * e.speed * moveScale * dt;
+            if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
+
+            const dangerPct = Math.min(100, Math.max(0, Math.round((1 - (dist - 44) / Math.max(80, e.startDist - 44)) * 100)));
+            if (dangerPct > maxDanger) maxDanger = dangerPct;
+
+            if (dist <= 44) {
+              if (shieldHits > 0) {
+                // เกราะครูเซฟทำงาน! กันดาเมจไม่เสียเลือดแล้วระเบิดศัตรูตัวนั้นทันที
+                shieldHits--;
+                sfxExplosion(false);
+                shockwaves.push({ x: heroX, y: heroY, r: 20, maxR: 150, color: "#4ade80", alpha: 1 });
+                spawnParticles(e.x, e.y, "#4ade80", 25, 1.2);
+                if (lockedEnemyId === e.id) {
+                  lockedEnemyId = null;
+                  typedBuffer = "";
+                }
+                enemies.splice(i, 1);
+                syncTypedBufferToEnemies();
+                spawnOneEnemy();
+                uiNeedsRefresh = true;
+                continue;
+              }
+              hp--;
+              updateHpUI();
+              sfxHurt();
+              heroHurtFlash = 0.45;
+              screenShake = 18;
+              streak = 0;
+              streakCountEl.textContent = "0";
+              spawnParticles(e.x, e.y, "#ef4444", 28, 1.2);
+              if (lockedEnemyId === e.id) {
+                lockedEnemyId = null;
+                typedBuffer = "";
+              }
+              enemies.splice(i, 1);
+              syncTypedBufferToEnemies();
+              uiNeedsRefresh = true;
+
+              if (hp <= 0) {
+                gameState = "gameover";
+                updateWpmDisplay();
+                modalTitle.textContent = "💥 โดนรุมล้อมแตก! เกมโอเวอร์";
+                modalDesc.textContent = `กำจัดมอนสเตอร์ได้ ${kills} ตัว | ความเร็วการพิมพ์เฉลี่ย ${currentWpm} WPM — มาลองวางแผนเลือกเก็บตัวอันตรายใหม่กัน!`;
+                startGameBtn.textContent = "ลุยใหม่อีกรอบ! 🔫";
+                overlayModal.classList.remove("hidden");
+                renderKeyboard();
+                break;
+              } else {
+                spawnOneEnemy();
+              }
+            }
+          }
+
+          dangerFillEl.style.width = maxDanger + "%";
+
+          // Draw Laser Sight to currently locked/focused target
+          const focus = getPreviewEnemy();
+          if (focus) {
+            ctx.save();
+            ctx.strokeStyle = lockedEnemyId ? "rgba(56, 189, 248, 0.35)" : "rgba(148, 163, 184, 0.18)";
+            ctx.setLineDash([5, 5]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(heroX, heroY);
+            ctx.lineTo(focus.x, focus.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          for (const e of enemies) {
+            drawEnemy(e, timeSec);
+          }
+
+          if (uiNeedsRefresh && gameState === "playing") {
+            refreshHudAndKeyboard();
+          }
+        }
+
+        for (let i = bullets.length - 1; i >= 0; i--) {
+          const b = bullets[i];
+          const dx = b.tx - b.x;
+          const dy = b.ty - b.y;
+          const dist = Math.hypot(dx, dy);
+          const step = b.speed * dt;
+          if (dist <= step) {
+            bullets.splice(i, 1);
+          } else {
+            b.x += (dx / dist) * step;
+            b.y += (dy / dist) * step;
+            ctx.strokeStyle = b.color;
+            ctx.lineWidth = b.big ? 6 : 4;
+            ctx.beginPath();
+            ctx.moveTo(b.x, b.y);
+            ctx.lineTo(b.x - (dx / dist) * 18, b.y - (dy / dist) * 18);
+            ctx.stroke();
+          }
+        }
+
+        for (let i = laserBeams.length - 1; i >= 0; i--) {
+          const lb = laserBeams[i];
+          lb.life -= dt;
+          if (lb.life <= 0) {
+            laserBeams.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, lb.life * 2);
+          ctx.strokeStyle = lb.color;
+          ctx.lineWidth = lb.width * lb.life;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(lb.x1, lb.y1);
+          ctx.lineTo(lb.x2, lb.y2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        for (let i = customActors.length - 1; i >= 0; i--) {
+          const a = customActors[i];
+          a.life -= dt;
+          if (a.life <= 0) {
+            customActors.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          if (a.type === "boar_charge" || a.type === "giant_stampede") {
+            a.x += a.vx * dt;
+            ctx.font = "54px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.translate(a.x, a.y);
+            ctx.scale(-1, 1);
+            ctx.fillText(a.type === "boar_charge" ? "🐗" : a.emoji, 0, 0);
+            spawnParticles(a.x - 20, a.y + 12, "#f59e0b", 2, 0.5);
+          } else if (a.type === "black_hole") {
+            ctx.translate(a.x, a.y);
+            const r = 44 * Math.sin(Math.min(1, a.life) * Math.PI * 0.5);
+            const g = ctx.createRadialGradient(0, 0, 4, 0, 0, r + 24);
+            g.addColorStop(0, "#000000");
+            g.addColorStop(0.6, "#581c87");
+            g.addColorStop(1, "rgba(88, 28, 135, 0)");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(0, 0, r + 24, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (a.type === "ninja_slash") {
+            ctx.translate(a.x, a.y);
+            ctx.strokeStyle = "#ef4444";
+            ctx.lineWidth = 7;
+            ctx.beginPath();
+            ctx.moveTo(-45, -45);
+            ctx.lineTo(45, 45);
+            ctx.moveTo(45, -45);
+            ctx.lineTo(-45, 45);
+            ctx.stroke();
+            ctx.font = "40px sans-serif";
+            ctx.fillText("🥷", -58, -10);
+          } else if (a.type === "kitkat_snap") {
+            const split = (1.5 - a.life) * 26;
+            ctx.translate(a.x, a.y);
+            ctx.fillStyle = "#78350f";
+            ctx.save();
+            ctx.translate(-28 - split, 0);
+            ctx.rotate(-0.25);
+            ctx.fillRect(-26, -12, 52, 24);
+            ctx.restore();
+            ctx.save();
+            ctx.translate(28 + split, 0);
+            ctx.rotate(0.25);
+            ctx.fillRect(-26, -12, 52, 24);
+            ctx.restore();
+          } else if (a.type === "deer_arc") {
+            a.elapsed += dt;
+            const t = Math.min(1, a.elapsed / 1.1);
+            const dx = a.startX + (a.endX - a.startX) * t;
+            const dy = (ch - 60) - Math.sin(t * Math.PI) * 155;
+            ctx.translate(dx, dy);
+            ctx.scale(-1, 1);
+            ctx.font = "50px sans-serif";
+            ctx.fillText("🦌", 0, 0);
+          } else if (a.type === "meteor_fist") {
+            a.y = Math.min(a.targetY, a.y + 720 * dt);
+            ctx.font = "64px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("👊", a.x, a.y);
+            if (a.y >= a.targetY && !a.smashed) {
+              a.smashed = true;
+              shockwaves.push({ x: a.x, y: a.targetY, r: 10, maxR: 200, color: "#f97316", alpha: 1 });
+              spawnParticles(a.x, a.targetY, "#f97316", 35, 1.4);
+            }
+          } else if (a.type === "rocket_barrage") {
+            a.elapsed += dt;
+            const t = Math.min(1, a.elapsed / 0.65);
+            const rx = a.x + (a.tx - a.x) * t;
+            const ry = a.y + (a.ty - a.y) * t - Math.sin(t * Math.PI) * 110;
+            ctx.font = "34px sans-serif";
+            ctx.fillText("🚀", rx, ry);
+            if (t >= 1 && !a.exploded) {
+              a.exploded = true;
+              sfxExplosion(false);
+              spawnParticles(a.tx, a.ty, "#f59e0b", 22, 1.1);
+            }
+          } else if (a.type === "spinning_prop") {
+            a.x += a.vx * dt;
+            a.y += a.vy * dt;
+            a.vy += 420 * dt;
+            a.rot += a.vrot * dt;
+            ctx.translate(a.x, a.y);
+            ctx.rotate(a.rot);
+            ctx.font = "38px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(a.emoji, 0, 0);
+          } else if (a.type === "floating_icon") {
+            a.y -= 28 * dt;
+            ctx.globalAlpha = Math.min(1, a.life);
+            ctx.font = "bold 26px Kanit, sans-serif";
+            ctx.fillStyle = "#fde047";
+            ctx.textAlign = "center";
+            ctx.fillText(a.icon, a.x, a.y);
+          }
+          ctx.restore();
+        }
+
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.r += 340 * dt;
+          sw.alpha -= 1.8 * dt;
+          if (sw.alpha <= 0 || sw.r >= sw.maxR) {
+            shockwaves.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sw.alpha);
+          ctx.strokeStyle = sw.color;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 320 * dt;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+        requestAnimationFrame(updateAndRender);
+      }
+
+      // Normalize SARA AM (\u0E4D + \u0E32 -> \u0E33) and NFC so Bluetooth Thai IME on iOS/iPadOS/Android/macOS matches 100%!
+      function normalizeThaiStr(str) {
+        if (!str) return "";
+        return str.normalize("NFC").replace(/\u0E4D\u0E32/g, "\u0E33");
+      }
+
+      // Keep hidden input focused during gameplay so Bluetooth keyboards in Thai mode emit real IME characters cleanly
+      function keepImeFocused() {
+        if (gameState === "playing" && document.activeElement !== layoutSelectEl) {
+          try {
+            imeInputEl.focus({ preventScroll: true });
+          } catch (err) {}
+        }
+      }
+
+      let lastInputStamp = 0;
+
+      // 1) Primary handler for Thai IME / Bluetooth Keyboard text events (beforeinput + input)
+      imeInputEl.addEventListener("input", () => {
+        if (gameState !== "playing") {
+          imeInputEl.value = "";
+          return;
+        }
+        const raw = normalizeThaiStr(imeInputEl.value);
+        imeInputEl.value = "";
+        if (!raw) return;
+
+        lastInputStamp = performance.now();
+        for (const ch of Array.from(raw)) {
+          // If OS keyboard is in English, map physical character or let Thai char pass straight through!
+          handleCharacterInput(ch);
+        }
+      });
+
+      // 2) Physical Keyboard keydown: handles control keys + Physical Keycode mapping (works identically whether OS is Thai or English!)
+      window.addEventListener("keydown", (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (document.activeElement === layoutSelectEl) return;
+
+        if (gameState !== "playing") {
+          if (e.key === "Enter" || e.code === "Space") {
+            e.preventDefault();
+            startNewGame();
+          }
+          return;
+        }
+
+        if (e.key === "Shift" || e.key === "CapsLock") return;
+
+        if (e.key === "Escape" || e.key === "Tab") {
+          e.preventDefault();
+          imeInputEl.value = "";
+          typedBuffer = "";
+          syncTypedBufferToEnemies();
+          refreshHudAndKeyboard();
+          return;
+        }
+
+        if (e.key === "Backspace") {
+          e.preventDefault();
+          imeInputEl.value = "";
+          if (typedBuffer.length > 0) {
+            const arr = Array.from(typedBuffer);
+            arr.pop();
+            typedBuffer = arr.join("");
+            syncTypedBufferToEnemies();
+            refreshHudAndKeyboard();
+          }
+          return;
+        }
+
+        // When Bluetooth keyboard is in Thai mode on iPad/Android, e.key is often "Process" or "Unidentified" (keyCode 229).
+        // In that case, DO NOT preventDefault() — let the hidden <input> receive the exact Thai character via `input` event!
+        if (e.isComposing || e.key === "Process" || e.key === "Unidentified" || e.keyCode === 229) {
+          keepImeFocused();
+          return;
+        }
+
+        const activeMap = layoutSelectEl.value === "pattachote" ? CODE_TO_THAI_PATTACHOTE : CODE_TO_THAI_KEDMANEE;
+
+        // If Browser gives a clean physical Hardware Code (e.g. KeyD, KeyK, Digit1), we can map directly OR trust valid Thai e.key!
+        if (/^[\u0E00-\u0E7F]$/.test(e.key)) {
+          e.preventDefault();
+          imeInputEl.value = "";
+          lastInputStamp = performance.now();
+          handleCharacterInput(normalizeThaiStr(e.key));
+          return;
+        }
+
+        if (activeMap[e.code]) {
+          e.preventDefault();
+          imeInputEl.value = "";
+          lastInputStamp = performance.now();
+          const mapped = e.shiftKey ? activeMap[e.code][1] : activeMap[e.code][0];
+          handleCharacterInput(mapped);
+          return;
+        }
+
+        if (e.key.length === 1) {
+          e.preventDefault();
+          imeInputEl.value = "";
+          handleCharacterInput(normalizeThaiStr(e.key));
+        }
+      });
+
+      window.addEventListener("keyup", () => {});
+
+      // UI Controls
+      speedGroup.querySelectorAll(".speed-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          speedGroup.querySelectorAll(".speed-chip").forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          speedMultiplier = parseFloat(chip.dataset.speed) || 1;
+        });
+      });
+
+      startGameBtn.addEventListener("click", () => {
+        getAudio();
+        startNewGame();
+      });
+
+      restartBtn.addEventListener("click", () => {
+        getAudio();
+        startNewGame();
+        restartBtn.blur();
+      });
+
+      // Click / Tap directly on any monster on the canvas to focus its word on HUD
+      canvas.addEventListener("pointerdown", (ev) => {
+        if (gameState !== "playing" || enemies.length === 0) return;
+        const rect = canvas.getBoundingClientRect();
+        const mx = ev.clientX - rect.left;
+        const my = ev.clientY - rect.top;
+        let hit = null;
+        let minD = 56;
+        for (const e of enemies) {
+          const d = Math.hypot(e.x - mx, e.y - my);
+          if (d < minD) {
+            minD = d;
+            hit = e;
+          }
+        }
+        if (hit) {
+          lockedEnemyId = hit.id;
+          heroAngle = Math.atan2(hit.y - heroY, hit.x - heroX);
+          refreshHudAndKeyboard();
+        }
+      });
+
+      // Fullscreen & Immersive Arena Mode Toggle
+      let immersiveActive = false;
+      function syncFullscreenButton() {
+        const isNativeFs = !!document.fullscreenElement;
+        const active = isNativeFs || immersiveActive;
+        document.body.classList.toggle("immersive-mode", active);
+        fullscreenBtn.textContent = active ? "🗗 ย่อจอ" : "⛶ เต็มจอ";
+        requestAnimationFrame(resizeCanvas);
+      }
+
+      fullscreenBtn.addEventListener("click", async () => {
+        try {
+          if (document.fullscreenElement) {
+            immersiveActive = false;
+            await document.exitFullscreen();
+          } else if (document.documentElement.requestFullscreen) {
+            immersiveActive = true;
+            await document.documentElement.requestFullscreen();
+          } else {
+            immersiveActive = !immersiveActive;
+          }
+        } catch (err) {
+          // Fallback inside sandboxed preview iframe: expand immersive full-viewport layout seamlessly
+          immersiveActive = !immersiveActive;
+        }
+        syncFullscreenButton();
+        fullscreenBtn.blur();
+      });
+
+      document.addEventListener("fullscreenchange", syncFullscreenButton);
+
+      // Initial render
+      requestAnimationFrame(updateAndRender);
+    })();
+  </script>
+</body>
+</html>
