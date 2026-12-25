@@ -767,16 +767,18 @@
         </div>
         <button type="button" class="btn btn-primary" id="startGameBtn" style="font-size:16px;padding:10px 28px;">เริ่มเปิดฉากยิง! (กด Enter / Space) 🔫</button>
       </div>
-      <!-- Hidden IME Input Trap for Bluetooth Keyboards on iPad/Android/macOS when Thai IME is active -->
+      <!-- Hidden IME Input Trap with Base-Consonant Context ("อ") so Mobile/Tablet Thai Keyboards NEVER block upper/lower vowels or tone marks! -->
       <input
         type="text"
         id="imeInput"
+        value="อ"
         autocomplete="off"
         autocorrect="off"
         autocapitalize="off"
         spellcheck="false"
-        aria-label="ช่องรับเสียงคีย์บอร์ดภาษาไทย"
-        style="position:fixed;left:50%;bottom:2px;width:1px;height:1px;opacity:0.01;border:none;padding:0;margin:0;background:transparent;color:transparent;caret-color:transparent;z-index:-1;"
+        inputmode="text"
+        aria-label="ช่องรับคีย์บอร์ดภาษาไทย"
+        style="position:fixed;left:50%;bottom:2px;width:2px;height:2px;opacity:0.01;border:none;padding:0;margin:0;background:transparent;color:transparent;caret-color:transparent;outline:none;"
       >
     </main>
   </div>
@@ -845,38 +847,20 @@
 
       const LONG_NORMAL_WORDS = [
         "โรงเรียน", "คอมพิวเตอร์", "ประเทศไทย", "สวัสดีครับ", "ขอบคุณมาก",
-        "ตั้งใจเรียน", "ออกกำลังกาย", "อ่านหนังสือ", "อากาศสดใส", "เดินทางปลอดภัย",
-        "พัฒนาตนเอง", "ความพยายาม", "ท้องฟ้าสีคราม", "ทะเลสวยงาม", "ภูเขาสูงใหญ่",
-        "ดื่มน้ำสะอาด", "พักผ่อนเพียงพอ", "ทำงานร่วมกัน", "ความสำเร็จ", "วิทยาศาสตร์",
-        "คณิตศาสตร์", "ภาษาอังกฤษ", "สวนสาธารณะ", "สถานีรถไฟ", "โรงพยาบาล",
-        "ซุปเปอร์มาร์เก็ต", "โทรศัพท์มือถือ", "อินเทอร์เน็ต", "จักรยานยนต์", "รถยนต์ไฟฟ้า",
-        "พลังงานสะอาด", "สิ่งแวดล้อม", "รักษากติกา", "ตรงต่อเวลา", "ช่วยเหลือกัน",
-        "ปัญญาประดิษฐ์", "ระบบคลาวด์", "ฐานข้อมูล", "ความปลอดภัยไซเบอร์", "เขียนโปรแกรม",
-        "นักพัฒนาซอฟต์แวร์", "เครือข่ายไร้สาย", "ดาวเทียมสื่อสาร", "หุ่นยนต์อัตโนมัติ", "พลังงานแสงอาทิตย์",
-        "กังหันลมผลิตไฟ", "เขื่อนเก็บกักน้ำ", "ทรัพยากรธรรมชาติ", "ภาวะโลกร้อน", "ปลูกป่าชายเลน",
-        "คัดแยกขยะรีไซเคิล", "ลดใช้ถุงพลาสติก", "ประหยัดพลังงาน", "อุทยานแห่งชาติ", "มรดกโลกทางธรรมชาติ",
-        "น้ำตกเจ็ดสาวน้อย", "ดอยอินทนนท์", "ภูกระดึงจังหวัดเลย", "หมู่เกาะสิมิลัน", "อ่าวพังงาอันดามัน",
-        "สามพันโบกอุบล", "วัดพระแก้วมรกต", "พระบรมมหาราชวัง", "ตลาดน้ำดำเนินสะดวก", "เยาวราชกรุงเทพ",
-        "เชียงใหม่เมืองเหนือ", "ขอนแก่นแดนอีสาน", "ภูเก็ตไข่มุกอันดามัน", "ชลบุรีพัทยาใต้", "นครราชสีมาโคราช",
-        "พระนครศรีอยุธยา", "สุโขทัยเมืองเก่า", "กาญจนบุรีสะพานข้ามแม่น้ำแคว", "เชียงรายสามเหลี่ยมทองคำ", "สุราษฎร์ธานีเกาะสมุย",
-        "รับประทานอาหารเช้า", "ทานผักผลไม้ทุกวัน", "แปรงฟันก่อนเข้านอน", "ล้างมือให้สะอาดเสมอ", "ตรวจสุขภาพประจำปี",
-        "นอนหลับวันละแปดชั่วโมง", "ยืดเหยียดกล้ามเนื้อ", "วิ่งจ็อกกิ้งยามเช้า", "ปั่นจักรยานรอบบึง", "ว่ายน้ำคลายร้อน",
-        "แบดมินตันคู่ผสม", "ฟุตบอลทีมชาติไทย", "วอลเลย์บอลหญิง", "บาสเกตบอลสามแต้ม", "ศิลปะแม่ไม้มวยไทย",
-        "พิพิธภัณฑ์วิทยาศาสตร์", "ท้องฟ้าจำลองกรุงเทพ", "หอศิลปวัฒนธรรม", "ห้องสมุดประชาชน", "ศูนย์การประชุมแห่งชาติ",
-        "ท่าอากาศยานสุวรรณภูมิ", "รถไฟฟ้ามหานคร", "รถไฟความเร็วสูง", "ทางพิเศษระหว่างเมือง", "สะพานพระรามแปด",
-        "ความสามัคคีคือพลัง", "ความซื่อสัตย์สุจริต", "ความกตัญญูกตเวที", "มีสติรอบคอบในการคิด", "แก้ไขปัญหาเฉพาะหน้า",
-        "การบริหารจัดการเวลา", "วางแผนการเงินล่วงหน้า", "เก็บออมวันละนิดจิตแจ่มใส", "ลงทุนเพื่ออนาคต", "เศรษฐกิจพอเพียง",
-        "ผู้ประกอบการรุ่นใหม่", "ความคิดสร้างสรรค์", "การทำงานเป็นทีมเวิร์ก", "สื่อสารอย่างชัดเจน", "รับฟังความคิดเห็นผู้อื่น",
-        "เรียนรู้สิ่งใหม่ตลอดชีวิต", "ฝึกฝนทักษะภาษาที่สาม", "การถ่ายภาพธรรมชาติ", "ตัดต่อวิดีโอคุณภาพสูง", "ออกแบบกราฟิกดีไซน์",
-        "เครื่องดนตรีไทยเดิม", "ระนาดเอกเสียงใส", "ซอสามสายไพเราะ", "ขลุ่ยเพียงออเป่าเพลิน", "กีตาร์โปร่งริมทะเล",
-        "เปียโนคลาสสิกบรรเลง", "วงดุริยางค์ซิมโฟนี", "เทศกาลสงกรานต์ไทย", "ประเพณีลอยกระทง", "บุญบั้งไฟเดือนหก",
-        "แห่เทียนพรรษาอุบล", "ผีตาโขนด่านซ้าย", "ไหลเรือไฟนครพนม", "ยี่เป็งโคมลอยล้านนา", "ตักบาตรเทโวโรหณะ",
-        "กะเพราไก่ไข่ดาวไม่สุก", "ส้มตำไทยใส่ปูไม่เผ็ด", "ต้มข่าไก่ใส่เห็ดฟาง", "ปลากะพงทอดน้ำปลา", "กุ้งอบวุ้นเส้นหม้อดิน",
-        "หอยแมลงภู่อบหม้อดิน", "หมูกรอบคั่วพริกเกลือ", "ผัดผักบุ้งไฟแดงกรอบ", "ไข่เจียวหมูสับร้อนๆ", "แกงจืดเต้าหู้หมูสับ",
-        "ก๋วยเตี๋ยวเรือน้ำตกข้น", "เย็นตาโฟต้มยำเครื่องแน่น", "ราดหน้าเส้นใหญ่หมูหมัก", "ผัดซีอิ๊วหมูนุ่มเส้นเหนียว", "ขนมจีนน้ำยากะทิใต้",
-        "ข้าวซอยไก่เชียงใหม่", "ไส้อั่วน้ำพริกหนุ่มแคบหมู", "คั่วกลิ้งหมูสับเผ็ดร้อน", "แกงไตปลาปักษ์ใต้แท้", "ข้าวยำปักษ์ใต้สมุนไพร",
-        "กาแฟสดคั่วบดหอมกรุ่น", "ชาเขียวมัทฉะลาเต้เย็น", "โกโก้ปั่นเข้มข้นหวานน้อย", "น้ำมะนาวโซดาซ่าสดชื่น", "น้ำแตงโมปั่นคลายร้อน",
-        "สมูทตี้ผลไม้รวมเพื่อสุขภาพ", "ครัวซองต์เนยสดฝรั่งเศส", "เค้กช็อกโกแลตหน้านิ่ม", "บิงซูสายไหมสตรอว์เบอร์รี", "วาฟเฟิลอบร้อนราดน้ำผึ้ง"
+        "ตั้งใจเรียน", "ออกกำลังกาย", "อ่านหนังสือ", "อากาศสดใส", "ความพยายาม",
+        "ท้องฟ้าสีคราม", "ทะเลสวยงาม", "ภูเขาสูงใหญ่", "ดื่มน้ำสะอาด", "ความสำเร็จ",
+        "วิทยาศาสตร์", "คณิตศาสตร์", "ภาษาอังกฤษ", "สวนสาธารณะ", "สถานีรถไฟ",
+        "โรงพยาบาล", "อินเทอร์เน็ต", "จักรยานยนต์", "รถยนต์ไฟฟ้า", "สิ่งแวดล้อม",
+        "ตรงต่อเวลา", "ช่วยเหลือกัน", "ระบบคลาวด์", "ฐานข้อมูล", "เขียนโปรแกรม",
+        "เครือข่ายไร้สาย", "ภาวะโลกร้อน", "ปลูกป่าชายเลน", "ประหยัดพลังงาน", "ดอยอินทนนท์",
+        "วัดพระแก้ว", "เยาวราช", "เชียงใหม่", "ขอนแก่น", "สุโขทัย",
+        "วิ่งจ็อกกิ้ง", "ว่ายน้ำคลายร้อน", "ห้องสมุด", "รถไฟความเร็วสูง", "สะพานพระรามแปด",
+        "เก็บออมเงิน", "เศรษฐกิจพอเพียง", "คิดสร้างสรรค์", "ทำงานเป็นทีม", "ถ่ายภาพวิว",
+        "กีตาร์โปร่ง", "วันสงกรานต์", "วันลอยกระทง", "บุญบั้งไฟ", "ผีตาโขน",
+        "กะเพราไก่ไข่ดาว", "ส้มตำไทยใส่ปู", "ต้มข่าไก่", "กุ้งอบวุ้นเส้น", "หมูกรอบคั่วพริก",
+        "ผัดผักบุ้งไฟแดง", "ไข่เจียวหมูสับ", "ก๋วยเตี๋ยวเรือ", "ผัดซีอิ๊วหมูนุ่ม", "ข้าวซอยไก่",
+        "กาแฟสดคั่วบด", "ชาเขียวมัทฉะ", "โกโก้ปั่นเข้มข้น", "น้ำมะนาวโซดา", "น้ำแตงโมปั่น",
+        "เค้กช็อกโกแลต", "ครัวซองต์เนยสด", "วาฟเฟิลน้ำผึ้ง"
       ];
 
       // ประเภทมอนสเตอร์ทั้ง 7 แบบตามคำสั่ง: หมู, กวาง, แมว, อ้อย, เงามืด, แอปเปิ้ล, เลข2
@@ -1222,17 +1206,19 @@
         );
         const deck = [];
         let s = 0, sh = 0, lg = 0;
-        // สลับคำสั้นกับคำยาวมาคู่กันในสนาม และแทรกบอสคำพิเศษทุกๆ 5-6 ตัว
-        while (s < specials.length || sh < shorts.length || lg < longs.length) {
-          for (let k = 0; k < 2; k++) {
-            if (sh < shorts.length) deck.push(shorts[sh++]);
-            if (lg < longs.length) deck.push(longs[lg++]);
+        // เน้นคำสั้นเป็นหลัก (คำสั้น 4-5 ตัว ต่อ คำขนาดกลาง 1 ตัว) ไม่ให้คำยาวออกมาเยอะเกินจนตึงมือ!
+        while (sh < shorts.length) {
+          for (let k = 0; k < 4 && sh < shorts.length; k++) {
+            deck.push(shorts[sh++]);
           }
-          if (sh < shorts.length) deck.push(shorts[sh++]);
+          if (lg < longs.length) {
+            deck.push(longs[lg++]);
+          }
+          if (sh < shorts.length) {
+            deck.push(shorts[sh++]);
+          }
           if (s < specials.length) {
             deck.push(specials[s++]);
-          } else if (sh >= shorts.length && lg >= longs.length) {
-            break;
           }
         }
         return deck;
@@ -2686,41 +2672,84 @@
         requestAnimationFrame(updateAndRender);
       }
 
-      // Normalize SARA AM (\u0E4D + \u0E32 -> \u0E33) and NFC so Bluetooth Thai IME on iOS/iPadOS/Android/macOS matches 100%!
+      // Normalize SARA AM (\u0E4D + \u0E32 -> \u0E33) and NFC so Bluetooth & Mobile Thai IME matches 100%!
       function normalizeThaiStr(str) {
         if (!str) return "";
         return str.normalize("NFC").replace(/\u0E4D\u0E32/g, "\u0E33");
       }
 
-      // Keep hidden input focused during gameplay so Bluetooth keyboards in Thai mode emit real IME characters cleanly
+      // CRITICAL FIX for iOS / iPadOS / Android Keyboards (both On-Screen & Bluetooth):
+      // Mobile Thai keyboards REFUSE to type upper/lower vowels (ิ ี ึ ื ุ ู ั) or tones (่ ้ ๊ ๋ ์) into an empty input!
+      // By keeping a dummy base consonant ("อ") at index 0 of imeInput, the OS always allows combining marks!
+      const IME_ANCHOR = "อ";
+      function resetImeAnchor() {
+        imeInputEl.value = IME_ANCHOR;
+        try {
+          imeInputEl.setSelectionRange(IME_ANCHOR.length, IME_ANCHOR.length);
+        } catch (err) {}
+      }
+
       function keepImeFocused() {
         if (gameState === "playing" && document.activeElement !== layoutSelectEl) {
+          if (!imeInputEl.value.startsWith(IME_ANCHOR)) {
+            resetImeAnchor();
+          }
           try {
             imeInputEl.focus({ preventScroll: true });
+            imeInputEl.setSelectionRange(imeInputEl.value.length, imeInputEl.value.length);
           } catch (err) {}
         }
       }
 
-      let lastInputStamp = 0;
+      let lastKeydownHandledStamp = 0;
 
-      // 1) Primary handler for Thai IME / Bluetooth Keyboard text events (beforeinput + input)
-      imeInputEl.addEventListener("input", () => {
+      // 1) Primary handler for Mobile/Tablet/Bluetooth Thai IME (`input` event with base-consonant anchor!)
+      imeInputEl.addEventListener("input", (ev) => {
         if (gameState !== "playing") {
-          imeInputEl.value = "";
+          resetImeAnchor();
           return;
         }
-        const raw = normalizeThaiStr(imeInputEl.value);
-        imeInputEl.value = "";
-        if (!raw) return;
 
-        lastInputStamp = performance.now();
-        for (const ch of Array.from(raw)) {
-          // If OS keyboard is in English, map physical character or let Thai char pass straight through!
+        const val = imeInputEl.value;
+
+        // Detect Backspace on mobile soft keyboard (when anchor "อ" got deleted)
+        if (val.length < IME_ANCHOR.length || ev.inputType === "deleteContentBackward") {
+          resetImeAnchor();
+          if (performance.now() - lastKeydownHandledStamp > 35 && typedBuffer.length > 0) {
+            const arr = Array.from(typedBuffer);
+            arr.pop();
+            typedBuffer = arr.join("");
+            syncTypedBufferToEnemies();
+            refreshHudAndKeyboard();
+          }
+          return;
+        }
+
+        // Extract newly typed character(s) after the dummy "อ" anchor!
+        const addedRaw = val.startsWith(IME_ANCHOR) ? val.slice(IME_ANCHOR.length) : val;
+        resetImeAnchor();
+        if (!addedRaw) return;
+
+        // Avoid double-processing if keydown already handled this exact physical keystroke
+        if (performance.now() - lastKeydownHandledStamp < 25) return;
+
+        const norm = normalizeThaiStr(addedRaw);
+        const activeMap = layoutSelectEl.value === "pattachote" ? CODE_TO_THAI_PATTACHOTE : CODE_TO_THAI_KEDMANEE;
+
+        for (const ch of Array.from(norm)) {
           handleCharacterInput(ch);
         }
       });
 
-      // 2) Physical Keyboard keydown: handles control keys + Physical Keycode mapping (works identically whether OS is Thai or English!)
+      // Tap anywhere on battle area on Tablet/Phone to pop up / refocus native keyboard!
+      battleWrap.addEventListener("click", (ev) => {
+        if (ev.target.closest("button") || ev.target.closest("select")) return;
+        if (gameState === "playing") {
+          keepImeFocused();
+        }
+      });
+
+      // 2) Physical Keyboard keydown: handles control keys + English-layout fallback
       window.addEventListener("keydown", (e) => {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         if (document.activeElement === layoutSelectEl) return;
@@ -2737,7 +2766,7 @@
 
         if (e.key === "Escape" || e.key === "Tab") {
           e.preventDefault();
-          imeInputEl.value = "";
+          resetImeAnchor();
           typedBuffer = "";
           syncTypedBufferToEnemies();
           refreshHudAndKeyboard();
@@ -2746,7 +2775,8 @@
 
         if (e.key === "Backspace") {
           e.preventDefault();
-          imeInputEl.value = "";
+          lastKeydownHandledStamp = performance.now();
+          resetImeAnchor();
           if (typedBuffer.length > 0) {
             const arr = Array.from(typedBuffer);
             arr.pop();
@@ -2757,28 +2787,34 @@
           return;
         }
 
-        // When Bluetooth keyboard is in Thai mode on iPad/Android, e.key is often "Process" or "Unidentified" (keyCode 229).
-        // In that case, DO NOT preventDefault() — let the hidden <input> receive the exact Thai character via `input` event!
-        if (e.isComposing || e.key === "Process" || e.key === "Unidentified" || e.keyCode === 229) {
-          keepImeFocused();
+        // CRITICAL: On iPad / iPhone / Android (both Touch Keyboard & Bluetooth Thai Keyboard),
+        // let the OS type into `imeInput` (which holds "อ") so upper vowels like "ี" / "ิ" / "้" are NEVER blocked by WTT 2.0!
+        if (
+          e.isComposing ||
+          e.key === "Process" ||
+          e.key === "Unidentified" ||
+          e.keyCode === 229 ||
+          /^[\u0E00-\u0E7F]$/.test(e.key)
+        ) {
+          // If imeInput is NOT focused yet, focus it; if e.key already has the exact Thai char and input wasn't focused, process it once
+          if (document.activeElement !== imeInputEl && /^[\u0E00-\u0E7F]$/.test(e.key)) {
+            e.preventDefault();
+            lastKeydownHandledStamp = performance.now();
+            handleCharacterInput(normalizeThaiStr(e.key));
+            keepImeFocused();
+            return;
+          }
+          // Otherwise DO NOT preventDefault! Let the character land on `imeInput` after "อ" so `input` listener captures every vowel & tone!
           return;
         }
 
         const activeMap = layoutSelectEl.value === "pattachote" ? CODE_TO_THAI_PATTACHOTE : CODE_TO_THAI_KEDMANEE;
 
-        // If Browser gives a clean physical Hardware Code (e.g. KeyD, KeyK, Digit1), we can map directly OR trust valid Thai e.key!
-        if (/^[\u0E00-\u0E7F]$/.test(e.key)) {
-          e.preventDefault();
-          imeInputEl.value = "";
-          lastInputStamp = performance.now();
-          handleCharacterInput(normalizeThaiStr(e.key));
-          return;
-        }
-
+        // English layout auto-mapping on physical keyboard
         if (activeMap[e.code]) {
           e.preventDefault();
-          imeInputEl.value = "";
-          lastInputStamp = performance.now();
+          lastKeydownHandledStamp = performance.now();
+          resetImeAnchor();
           const mapped = e.shiftKey ? activeMap[e.code][1] : activeMap[e.code][0];
           handleCharacterInput(mapped);
           return;
@@ -2786,7 +2822,8 @@
 
         if (e.key.length === 1) {
           e.preventDefault();
-          imeInputEl.value = "";
+          lastKeydownHandledStamp = performance.now();
+          resetImeAnchor();
           handleCharacterInput(normalizeThaiStr(e.key));
         }
       });
